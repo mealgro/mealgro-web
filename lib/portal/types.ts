@@ -245,7 +245,10 @@ export type AnnouncementAction =
 				| "update-app"
 				| "open-orders-needing-attention";
 	  }
-	| { kind: "open-link"; value: string };
+	| { kind: "open-link"; value: string }
+	/** The branches page with one branch's rename open, as a full URL (the
+	 *  app opens it in the browser); here only its path is used. */
+	| { kind: "open-branch-settings"; value: string };
 
 /** A card from `GET /vendor/store/announcements`: the store's own audit, or
  *  Mealgro to every vendor (`broadcast`) or to this store (`direct`). */

@@ -69,7 +69,10 @@ onMounted(async () => {
 	if (!signedIn) {
 		// Maintenance (the profile call met it) is not a reason to sign in
 		// again: the frame shows maintenance, and reloads when it's over.
-		if (!maintenance.active.value) location.replace("/account/login");
+		// Back here after signing in: a link into the portal (a dashboard
+		// card's, say) still lands where it pointed.
+		if (!maintenance.active.value)
+			location.replace(`/account/login?next=${encodeURIComponent(location.pathname + location.search)}`);
 		return;
 	}
 	ready.value = true;

@@ -24,9 +24,24 @@ async function load() {
 		error.value = describe(e);
 	}
 }
-onMounted(() => {
-	if (session.can("view-store")) load();
+onMounted(async () => {
+	if (!session.can("view-store")) return;
+	await load();
+	openRenameFromLink();
 });
+
+// The dashboard's "Name this branch" card links here with `?rename=<id>`:
+// open that branch's rename straight away, once, and drop the query so a
+// reload doesn't ask again.
+function openRenameFromLink() {
+	const url = new URL(window.location.href);
+	const id = url.searchParams.get("rename");
+	if (!id) return;
+	url.searchParams.delete("rename");
+	window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+	const b = brand.value?.branches.find((x) => x.id === id);
+	if (b && canManage.value) relabel(b);
+}
 
 // A menu going to another market's branch copies in the background: keep
 // asking until it has ended, so "Copying" doesn't outlive the copy.
@@ -47,6 +62,7 @@ const countries = ref<Place[]>([]);
 const country = ref("");
 const states = ref<Place[]>([]);
 const cities = ref<Place[]>([]);
+const cityName = computed(() => cities.value.find((c) => c.id === form.value.city)?.name ?? "");
 const chosenCountry = computed(() => countries.value.find((c) => c.id === country.value));
 
 async function startOpening() {
@@ -85,8 +101,9 @@ watch(
 		cities.value = state ? await places.cities(state).catch(() => []) : [];
 	},
 );
-// A branch's label is the area it is in, at most this long (the server
-// refuses more): it sits after the business's name everywhere.
+// A branch's name is its area or a landmark people know ("Wuse 2", "Banex"),
+// at most this long (the server refuses more). Customers see it after the
+// city: "Wuse | Banex".
 const AREA_MAX = 30;
 
 /** The city as an area label: whole words while they fit, as the server cuts
@@ -103,12 +120,20 @@ function areaFromCity(city: string): string {
 	return label || name.slice(0, AREA_MAX);
 }
 
-// The label defaults to the city chosen, as it does for the first branch.
+/** Whether one of the brand's branches is already in `city`. Then every
+ *  branch there needs an area or landmark name: the server refuses the city's. */
+function cityTaken(city: string): boolean {
+	const name = city.trim().toLowerCase();
+	return !!brand.value?.branches.some((b) => (b.city ?? "").trim().toLowerCase() === name);
+}
+
+// The name defaults to the city chosen, as it does for the first branch, but
+// only where no branch is yet: two in one city can't both be called after it.
 watch(
 	() => form.value.city,
 	(city) => {
 		const name = cities.value.find((c) => c.id === city)?.name;
-		if (name && !form.value.label.trim()) form.value.label = areaFromCity(name);
+		if (name && !form.value.label.trim() && !cityTaken(name)) form.value.label = areaFromCity(name);
 	},
 );
 
@@ -130,12 +155,21 @@ async function open() {
 }
 
 // ── names ─────────────────────────────────────────────────────────────────
+/** What customers see under the name: "City | Branch", or the city once
+ *  when the branch is named after it. */
+function shownAs(b: Branch): string {
+	const city = (b.city ?? "").trim();
+	const label = b.branch_label.trim();
+	if (!city) return label;
+	return label.toLowerCase() === city.toLowerCase() ? city : `${city} | ${label}`;
+}
+
 async function relabel(b: Branch) {
 	const ask = await confirmAction({
 		title: "Rename this branch?",
-		message: `Customers see it as “${brand.value?.name} (${b.branch_label})”. Which area is it in? Just the area, not the street.`,
+		message: `Customers see it as “${shownAs(b)}” under your name. Name it after its area or a landmark people know, not the street address or the city.`,
 		confirmText: "Rename",
-		input: { label: "Area", value: b.branch_label, required: true, maxLength: AREA_MAX, placeholder: "e.g. Wuse 2" },
+		input: { label: "Branch name", value: b.branch_label, required: true, maxLength: AREA_MAX, placeholder: "e.g. Wuse 2, Banex" },
 	});
 	const label = ask?.value;
 	if (!label || label === b.branch_label) return;
@@ -246,9 +280,9 @@ const tone = (s: Branch["status"]) =>
 				<label class="p-field"><span>Street address</span>
 					<input v-model="form.address" class="p-input" maxlength="200" placeholder="12 Example Street" />
 				</label>
-				<label class="p-field"><span>Area</span>
-					<input v-model="form.label" class="p-input" :maxlength="AREA_MAX" placeholder="e.g. Wuse 2" required />
-					<small>The area it's in, not the street address. Customers see “{{ brand?.name }} ({{ form.label || "…" }})”.</small>
+				<label class="p-field"><span>Branch name</span>
+					<input v-model="form.label" class="p-input" :maxlength="AREA_MAX" placeholder="e.g. Wuse 2, Banex" required />
+					<small>Its area or a landmark people know, not the street address. Customers see “{{ cityName || "City" }} | {{ form.label || "…" }}” under your name.</small>
 				</label>
 				<label class="p-check">
 					<input v-model="form.copy_menu" type="checkbox" />
