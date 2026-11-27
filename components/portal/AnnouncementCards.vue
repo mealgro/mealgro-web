@@ -35,6 +35,16 @@ function dismiss(id: string) {
 	}
 }
 
+/** `url`'s path and query when it points into the portal (`/account/…`). */
+function portalPath(url: string): string | null {
+	try {
+		const u = new URL(url, window.location.origin);
+		return u.pathname.startsWith("/account/") ? `${u.pathname}${u.search}` : null;
+	} catch {
+		return null;
+	}
+}
+
 /** Portal pages a card can open. */
 const PAGES: Partial<Record<AnnouncementAction["kind"], { href: string; label: string; need: Capability }>> = {
 	"open-subscription": { href: "/account/subscription", label: "Go to subscription", need: "manage-store" },
@@ -64,6 +74,13 @@ const shown = computed<Shown[]>(() =>
 			if (!a) return c;
 			if (a.kind === "open-link")
 				return /^https?:\/\//i.test(a.value) ? { ...c, link: a.value } : c;
+			if (a.kind === "open-branch-settings") {
+				// Stay on this portal whatever host the API named.
+				const href = portalPath(a.value);
+				return href && session.can("manage-branches")
+					? { ...c, page: { href, label: "Name this branch" } }
+					: c;
+			}
 			const page = PAGES[a.kind];
 			if (page) return session.can(page.need) ? { ...c, page } : c;
 			return IN_APP.has(a.kind) ? { ...c, inApp: true } : c;

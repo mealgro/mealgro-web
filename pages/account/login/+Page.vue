@@ -33,7 +33,7 @@ onMounted(async () => {
 	} catch {
 		// Storage blocked: the message is simply not shown.
 	}
-	if (await session.restore()) location.replace("/account");
+	if (await session.restore()) location.replace(returnTo());
 });
 
 // ── Google and Apple ────────────────────────────────────────────────────────
@@ -69,7 +69,16 @@ async function enter(res: AuthResponse) {
 		return;
 	}
 	leaving.value = true;
-	location.assign("/account");
+	location.assign(returnTo());
+}
+
+/** Where to go once signed in: `?next=` when it is a portal page, else home.
+ *  Only a path under `/account/` is followed, so the link can't send anyone
+ *  off the site. */
+function returnTo(): string {
+	const next = new URLSearchParams(location.search).get("next") ?? "";
+	const safe = next.startsWith("/account/") && !next.startsWith("//") && !next.startsWith("/account/login");
+	return safe ? next : "/account";
 }
 
 async function onCredential(
@@ -118,7 +127,7 @@ async function submit() {
 			await session.signOut();
 			return;
 		}
-		location.assign("/account");
+		location.assign(returnTo());
 	} catch (e) {
 		error.value = describe(e);
 	} finally {
