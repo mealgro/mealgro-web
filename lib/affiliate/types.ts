@@ -55,7 +55,8 @@ export type Overview = {
 	balance_reserved: Amount;
 };
 
-export type ReferralStatus = "pending" | "awaiting-budget" | "paid" | "void";
+/** `awaiting-orders`: approved; paid once the store completes the program's minimum orders. */
+export type ReferralStatus = "pending" | "awaiting-orders" | "awaiting-budget" | "paid" | "void";
 
 export type VoidReason =
 	| "area-inactive"

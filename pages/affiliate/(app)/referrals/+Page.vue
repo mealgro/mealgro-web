@@ -18,6 +18,7 @@ type Filter = ReferralStatus | "all";
 const filters: { value: Filter; label: string }[] = [
 	{ value: "all", label: "All" },
 	{ value: "pending", label: "Pending" },
+	{ value: "awaiting-orders", label: "Waiting on first orders" },
 	{ value: "awaiting-budget", label: "Waiting on budget" },
 	{ value: "paid", label: "Paid" },
 	{ value: "void", label: "Voided" },

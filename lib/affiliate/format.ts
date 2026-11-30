@@ -76,6 +76,7 @@ export type Tone = "ok" | "warn" | "bad" | "brand" | "";
 
 export const referralLabel: Record<ReferralStatus, string> = {
 	pending: "Pending",
+	"awaiting-orders": "Waiting on first orders",
 	"awaiting-budget": "Waiting on budget",
 	paid: "Paid",
 	void: "Voided",
@@ -83,6 +84,7 @@ export const referralLabel: Record<ReferralStatus, string> = {
 
 export const referralTone: Record<ReferralStatus, Tone> = {
 	pending: "warn",
+	"awaiting-orders": "brand",
 	"awaiting-budget": "brand",
 	paid: "ok",
 	void: "bad",
