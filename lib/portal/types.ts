@@ -85,6 +85,11 @@ export type Order = {
 	vendor_earning: Amount;
 	store_message: string | null;
 	scheduled_at: string | null;
+	/** `pre-order` when cooked for a delivery day (`scheduled_at`). Absent
+	 *  from older servers, which read as `regular`. */
+	order_type?: "regular" | "pre-order";
+	/** A pending pre-order is accepted by this, or called off. */
+	pre_order_cutoff_at?: string | null;
 	contact: { full_name: string; phone: string };
 	rider: { id: string; full_name: string; phone: string } | null;
 	delivery_fulfillment: DeliveryFulfillment;
@@ -169,6 +174,40 @@ export type StoreSettings = {
 	prep_time: { min: number; max: number };
 	pending_address: { address: string } | null;
 };
+
+/** A menu item as the store sees it: `in_stock` is the vendor's switch;
+ *  `sold` and `remaining` are set only when it has a `quantity`. */
+export type MenuItem = {
+	slug: string;
+	name: string;
+	photo: string;
+	category: { id: string; display_name: string };
+	price: Amount;
+	in_stock: boolean;
+	quantity: number | null;
+	sold: number | null;
+	remaining: number | null;
+};
+
+export type CutoffUnit = "days" | "hours";
+
+export type Weekday = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+
+/** A store's pre-order days and cut-off. `days` cut-off 1 means by the end of
+ *  the day before the delivery day; `hours` counts back from `delivery_time`. */
+export type PreOrderSettings = {
+	enabled: boolean;
+	days: Weekday[];
+	cutoff_unit: CutoffUnit;
+	cutoff_value: number;
+	/** `HH:MM` on the store's clock. */
+	delivery_time: string;
+};
+
+/** The delivery day an order placed now goes to. */
+export type PreOrderSlot = { delivery_at: string; cutoff_at: string };
+
+export type PreOrderState = { settings: PreOrderSettings; next: PreOrderSlot | null };
 
 export type StaffPlace = {
 	store: string;

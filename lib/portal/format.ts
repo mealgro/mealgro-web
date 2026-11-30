@@ -28,6 +28,19 @@ export const dateTime = (iso: string | null | undefined) =>
 			})
 		: "—";
 
+/** A deadline in words: one at midnight is "the end of Tuesday, 1 Dec" (the
+ *  day it closes), anything else its date and time. Reads after "by" or
+ *  "close". */
+export function deadline(iso: string | null | undefined): string {
+	if (!iso) return "—";
+	const at = new Date(iso);
+	if (at.getHours() === 0 && at.getMinutes() === 0) {
+		const before = new Date(at.getTime() - 60_000);
+		return `the end of ${before.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "short" })}`;
+	}
+	return dateTime(iso);
+}
+
 export const day = (iso: string | null | undefined) =>
 	iso
 		? new Date(iso).toLocaleDateString("en-NG", {

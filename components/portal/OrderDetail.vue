@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { orders, riders } from "../../lib/portal/api";
 import { confirmAction } from "../../lib/portal/confirm";
-import { dateTime, describe, money, phone, statusTone, titleCase } from "../../lib/portal/format";
+import { dateTime, deadline, describe, money, phone, statusTone, titleCase } from "../../lib/portal/format";
 import { session } from "../../lib/portal/session";
 import { toast } from "../../lib/portal/toast";
 import type { Order } from "../../lib/portal/types";
@@ -173,10 +173,15 @@ const extend = () =>
 				<div class="p-badge-row">
 					<span class="p-badge" :class="`p-badge--${statusTone(order.status)}`">{{ titleCase(order.status) }}</span>
 					<span v-if="overdue" class="p-badge p-badge--bad">Needs attention</span>
+					<span v-if="order.order_type === 'pre-order'" class="p-badge p-badge--brand">Pre-order</span>
 				</div>
 				<span class="p-muted">{{ dateTime(order.created_at) }}</span>
 			</div>
-			<p v-if="order.scheduled_at" class="p-alert p-alert--warn">Scheduled for {{ dateTime(order.scheduled_at) }}</p>
+			<p v-if="order.order_type === 'pre-order' && order.scheduled_at" class="p-alert p-alert--warn">
+				Pre-order for delivery {{ dateTime(order.scheduled_at) }}.<template v-if="order.status === 'pending' && order.pre_order_cutoff_at">
+					Accept it by {{ deadline(order.pre_order_cutoff_at) }}, or it's called off.</template>
+			</p>
+			<p v-else-if="order.scheduled_at" class="p-alert p-alert--warn">Scheduled for {{ dateTime(order.scheduled_at) }}</p>
 
 			<section v-if="overdue" class="due" aria-labelledby="due-h">
 				<h3 id="due-h">Past its delivery time</h3>

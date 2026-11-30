@@ -22,6 +22,7 @@ type Item = RailItem & { need?: Capability };
 const items: Item[] = [
 	{ href: "/account", label: "Overview", need: "view-store", icon: "M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" },
 	{ href: "/account/orders", label: "Orders", need: "view-orders", icon: "M6 2h12l2 5v14H4V7zM4 7h16M9 11h6" },
+	{ href: "/account/stock", label: "Stock", need: "manage-menu", icon: "M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10" },
 	{ href: "/account/reports", label: "Reports", need: "view-finances", icon: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
 	{ href: "/account/subscription", label: "Subscription", need: "manage-store", icon: "M3 8l4 4 5-7 5 7 4-4-2 11H5z" },
 	{ href: "/account/branches", label: "Branches", need: "view-store", icon: "M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" },

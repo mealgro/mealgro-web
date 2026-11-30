@@ -4,10 +4,10 @@ import HeroPanel from "../../../components/portal/HeroPanel.vue";
 import PortalShell from "../../../components/portal/PortalShell.vue";
 import StateBlock from "../../../components/portal/StateBlock.vue";
 import { store as api, storeSettings } from "../../../lib/portal/api";
-import { describe, titleCase } from "../../../lib/portal/format";
+import { dateTime, deadline, describe, titleCase } from "../../../lib/portal/format";
 import { session } from "../../../lib/portal/session";
 import { toast } from "../../../lib/portal/toast";
-import type { StoreDetails, StoreSettings } from "../../../lib/portal/types";
+import type { PreOrderSettings, PreOrderSlot, StoreDetails, StoreSettings, Weekday } from "../../../lib/portal/types";
 
 const data = ref<StoreSettings | null>(null);
 /** What "view store" alone can read: the core serves the settings to "manage
@@ -22,6 +22,57 @@ const contact = ref({ full_name: "", phone: "" });
 const prep = ref({ min: 10, max: 30 });
 const type = ref<"online" | "physical" | "both">("online");
 
+const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const MAX_CUTOFF = { days: 14, hours: 14 * 24 } as const;
+const pre = ref<PreOrderSettings>({ enabled: false, days: [], cutoff_unit: "days", cutoff_value: 1, delivery_time: "12:00" });
+const nextSlot = ref<PreOrderSlot | null>(null);
+/** Set when the pre-order settings didn't load: the card says so instead of a form. */
+const preError = ref("");
+
+async function loadPreOrder() {
+	preError.value = "";
+	try {
+		const state = await storeSettings.preOrder();
+		pre.value = { ...state.settings, days: [...state.settings.days] };
+		nextSlot.value = state.next;
+	} catch (e) {
+		preError.value = describe(e);
+	}
+}
+
+const preOk = computed(() => {
+	const p = pre.value;
+	const n = p.cutoff_value;
+	return (
+		(!p.enabled || p.days.length > 0) &&
+		Number.isInteger(n) &&
+		n >= 1 &&
+		n <= MAX_CUTOFF[p.cutoff_unit] &&
+		/^([01]\d|2[0-3]):[0-5]\d$/.test(p.delivery_time)
+	);
+});
+
+/** "Orders close at the end of the day before" in words a vendor reads. */
+const cutoffSays = computed(() => {
+	const { cutoff_unit: unit, cutoff_value: n } = pre.value;
+	if (unit === "hours") return `Orders close ${n} ${n === 1 ? "hour" : "hours"} before the delivery time.`;
+	if (n === 1) return "Orders close at the end of the day before each delivery day.";
+	return `Orders close at the end of the day ${n} days before each delivery day.`;
+});
+
+function toggleDay(d: Weekday) {
+	const days = pre.value.days;
+	pre.value.days = days.includes(d) ? days.filter((x) => x !== d) : WEEKDAYS.filter((x) => x === d || days.includes(x));
+}
+
+function savePreOrder() {
+	save("pre", async () => {
+		const state = await storeSettings.setPreOrder(pre.value);
+		pre.value = { ...state.settings, days: [...state.settings.days] };
+		nextSlot.value = state.next;
+	});
+}
+
 async function load() {
 	error.value = "";
 	try {
@@ -34,6 +85,7 @@ async function load() {
 		contact.value = { full_name: s.contact?.full_name ?? "", phone: s.contact?.phone ?? "" };
 		prep.value = { min: s.prep_time?.min ?? 10, max: s.prep_time?.max ?? 30 };
 		type.value = s.store_type?.store_type ?? "online";
+		void loadPreOrder();
 	} catch (e) {
 		error.value = describe(e);
 	}
@@ -148,6 +200,52 @@ async function save(what: string, fn: () => Promise<unknown>) {
 					</label>
 					<div v-if="canEdit"><button class="p-btn p-btn--primary" :disabled="saving === 'type'">Save</button></div>
 				</form>
+				<form class="card-box p-stack-sm arrive pre-form" style="--i: 4" @submit.prevent="savePreOrder">
+					<h2>Pre-order</h2>
+					<p class="p-hint">Cook for set delivery days and take orders ahead of them. Pre-orders don't need the store to be open when they're placed.</p>
+					<div v-if="preError" class="p-alert" role="alert">
+						{{ preError }}
+						<button class="p-btn p-btn--sm" type="button" @click="loadPreOrder">Retry</button>
+					</div>
+					<template v-else>
+						<label class="check">
+							<input v-model="pre.enabled" type="checkbox" :disabled="!canEdit" />
+							<span>Take pre-orders</span>
+						</label>
+						<fieldset class="p-field days" :disabled="!canEdit">
+							<legend>Delivery days</legend>
+							<div class="day-row">
+								<button
+									v-for="d in WEEKDAYS"
+									:key="d"
+									type="button"
+									class="p-btn p-btn--sm"
+									:class="{ 'p-btn--primary': pre.days.includes(d) }"
+									:aria-pressed="pre.days.includes(d)"
+									@click="toggleDay(d)"
+								>{{ titleCase(d).slice(0, 3) }}</button>
+							</div>
+						</fieldset>
+						<div class="p-grid three">
+							<label class="p-field"><span>Cut-off</span><input v-model.number="pre.cutoff_value" class="p-input" type="number" min="1" :max="MAX_CUTOFF[pre.cutoff_unit]" step="1" :disabled="!canEdit" required /></label>
+							<label class="p-field">
+								<span>In</span>
+								<select v-model="pre.cutoff_unit" class="p-input" :disabled="!canEdit">
+									<option value="days">Days before</option>
+									<option value="hours">Hours before</option>
+								</select>
+							</label>
+							<label class="p-field"><span>Delivery time</span><input v-model="pre.delivery_time" class="p-input" type="time" :disabled="!canEdit" required /></label>
+						</div>
+						<p class="p-hint">{{ cutoffSays }} Later orders go to the next delivery day.</p>
+						<p v-if="nextSlot && pre.enabled" class="p-alert p-alert--info" role="note">
+							An order placed now is delivered {{ dateTime(nextSlot.delivery_at) }}. Orders for that day close by {{ deadline(nextSlot.cutoff_at) }}.
+						</p>
+						<div v-if="canEdit"><button class="p-btn p-btn--primary" :disabled="saving === 'pre' || !preOk">Save</button></div>
+						<p v-if="canEdit && pre.enabled && !pre.days.length" class="p-hint" role="status">Pick at least one delivery day.</p>
+						<p v-else-if="canEdit && !preOk" class="p-hint" role="status">Use a whole cut-off from 1 to {{ MAX_CUTOFF[pre.cutoff_unit] }} {{ pre.cutoff_unit }}, and a delivery time.</p>
+					</template>
+				</form>
 			</div>
 		</div>
 	</PortalShell>
@@ -194,7 +292,35 @@ async function save(what: string, fn: () => Promise<unknown>) {
 	grid-template-columns: 1fr 1fr;
 	gap: 14px;
 }
+.three {
+	grid-template-columns: 1fr 1fr 1fr;
+	gap: 14px;
+}
+.check {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-weight: 600;
+}
+.days {
+	border: 0;
+	padding: 0;
+	margin: 0;
+}
+.days legend {
+	font-size: 13px;
+	font-weight: 600;
+	margin-bottom: 6px;
+}
+.day-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
 @media (max-width: 560px) {
+	.three {
+		grid-template-columns: 1fr;
+	}
 	.two {
 		grid-template-columns: 1fr;
 	}

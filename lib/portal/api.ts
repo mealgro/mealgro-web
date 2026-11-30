@@ -13,6 +13,9 @@ import type {
 	StaffPerson,
 	StoreDetails,
 	StoreSettings,
+	MenuItem,
+	PreOrderSettings,
+	PreOrderState,
 	Subscription,
 	SubscriptionPlan,
 	VendorAnnouncement,
@@ -67,6 +70,8 @@ export const orders = {
 			"GET",
 			`/vendor/orders/history${qs({ month: month && month >= 1 && month <= 12 ? month : undefined })}`,
 		),
+	/** Open pre-orders (pending to on the road), soonest delivery first. */
+	preOrders: () => api<Order[]>("GET", "/vendor/orders/pre-orders"),
 	get: (id: string) => api<Order>("GET", `/vendor/orders/${id}`),
 	/** Adds minutes to an accepted order's delivery time. */
 	extend: (id: string, minutes: number) => {
@@ -159,6 +164,22 @@ export const storeSettings = {
 		api<unknown>("POST", "/vendor/store/settings/prep-time", { min, max }),
 	storeType: (store_type: "online" | "physical" | "both") =>
 		api<unknown>("POST", "/vendor/store/settings/store-type", { store_type }),
+	preOrder: () => api<PreOrderState>("GET", "/vendor/store/settings/pre-order"),
+	setPreOrder: (settings: PreOrderSettings) =>
+		api<PreOrderState>("POST", "/vendor/store/settings/pre-order", settings),
+};
+
+export const stock = {
+	items: () => api<MenuItem[]>("GET", "/vendor/catalogue/items"),
+	/** The vendor's on/off switch for an item. */
+	setInStock: (id: string, status: boolean) =>
+		api<null>("PUT", `/vendor/catalogue/items/${id}/in-stock`, { status }),
+	/** How many there are to sell, more than 0, or `null` for no limit. */
+	setQuantity: (id: string, quantity: number | null) =>
+		api<MenuItem>("PUT", `/vendor/catalogue/items/${id}/quantity`, { quantity }),
+	/** Resets (`0`) or corrects how many are sold. */
+	setSold: (id: string, sold: number) =>
+		api<MenuItem>("PUT", `/vendor/catalogue/items/${id}/sold`, { sold }),
 };
 
 export const branches = {

@@ -37,6 +37,7 @@ const sorted = computed(() =>
 							<div class="p-badge-row">
 								<span class="p-badge" :class="`p-badge--${statusTone(o.status)}`">{{ titleCase(o.status) }}</span>
 								<span v-if="o.needs_attention" class="p-badge p-badge--bad">Needs attention</span>
+								<span v-if="o.order_type === 'pre-order'" class="p-badge p-badge--brand">Pre-order</span>
 							</div>
 						</td>
 						<td class="num" data-label="Order total (excl. service charge)" data-wide>{{ money(o.total_amount) }}</td>
