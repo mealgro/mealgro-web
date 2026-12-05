@@ -1,0 +1,67 @@
+# Rebuilds and deploys the site when what it takes from the API changes: the
+# SEO files and the blog posts written in the Mealgro console.
+#
+# Every 15 minutes it asks the API for a fingerprint of that content
+# (GET /v1/site/version). A fingerprint already built is remembered as an
+# Actions cache entry named after it, so an unchanged site is a single cheap
+# job. No tokens beyond the deploy's existing ones.
+name: Rebuild when site content changes
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-content
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      built: ${{ steps.seen.outputs.cache-hit }}
+    steps:
+      - id: version
+        name: Ask the API what the site's content is now
+        run: |
+          v=$(curl -fsS --max-time 20 https://api.mealgro.com/v1/site/version | jq -r '.data.version // empty' || true)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ -z "$v" ]; then echo "API not answering; nothing to do this time."; fi
+      - name: Note the fingerprint
+        if: steps.version.outputs.version != ''
+        run: echo "${{ steps.version.outputs.version }}" > .site-version
+      - id: seen
+        name: Was it built already?
+        if: steps.version.outputs.version != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: .site-version
+          key: site-content-${{ steps.version.outputs.version }}
+          lookup-only: true
+
+  deploy:
+    needs: check
+    if: needs.check.outputs.version != '' && needs.check.outputs.built != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install && npm run build
+        env:
+          PUBLIC_ENV__GOOGLE_CLIENT_ID: ${{ vars.PUBLIC_ENV__GOOGLE_CLIENT_ID }}
+          PUBLIC_ENV__APPLE_CLIENT_ID: ${{ vars.PUBLIC_ENV__APPLE_CLIENT_ID }}
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_MEALGRO_LOGISTICS }}
+          channelId: live
+          projectId: mealgro-logistics
+      - name: Remember this fingerprint as built
+        run: echo "${{ needs.check.outputs.version }}" > .site-version
+      - uses: actions/cache/save@v4
+        with:
+          path: .site-version
+          key: site-content-${{ needs.check.outputs.version }}

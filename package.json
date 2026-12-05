@@ -1,7 +1,7 @@
 {
 	"scripts": {
 		"dev": "vike dev",
-		"build": "vike build",
+		"build": "vike build && node scripts/site-files.mjs",
 		"preview": "vike preview",
 		"lint": "eslint ."
 	},
