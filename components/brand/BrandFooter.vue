@@ -9,6 +9,7 @@ const COLUMNS = [
 		title: "Company",
 		links: [
 			{ href: "/about", label: "About us" },
+			{ href: "/blog", label: "Blog" },
 			{ href: "/contact", label: "Contact" },
 			{ href: "/status", label: "Service status" },
 		],
