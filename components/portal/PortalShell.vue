@@ -28,6 +28,7 @@ const items: Item[] = [
 	{ href: "/account/branches", label: "Branches", need: "view-store", icon: "M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" },
 	{ href: "/account/store", label: "Store", need: "view-store", icon: "M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 006 0 3 3 0 006 0 3 3 0 004 0M10 20v-5h4v5" },
 	{ href: "/account/staff", label: "Staff", need: "manage-staff", icon: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9" },
+	{ href: "/account/sign-in", label: "Sign-in", icon: "M15 7a3 3 0 110 6 3 3 0 010-6zM12.5 11.5L4 20M7 17l2 2M5.5 18.5l2 2" },
 ];
 const visible = computed(() => items.filter((i) => !i.need || session.can(i.need)));
 const active = (href: string, path: string) => (href === "/account" ? path === href : path.startsWith(href));

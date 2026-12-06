@@ -4,6 +4,7 @@ import AuthLayout from "../../../components/portal/AuthLayout.vue";
 import HomeLink from "../../../components/portal/HomeLink.vue";
 import SocialSignIn from "../../../components/portal/SocialSignIn.vue";
 import { describe } from "../../../lib/portal/format";
+import { passkeyCancelled, passkeysSupported, signInWithPasskey } from "../../../lib/portal/passkeys";
 import { session } from "../../../lib/portal/session";
 import {
 	appleClientId,
@@ -33,8 +34,22 @@ onMounted(async () => {
 	} catch {
 		// Storage blocked: the message is simply not shown.
 	}
+	canPasskey.value = passkeysSupported();
 	if (await session.restore()) location.replace(returnTo());
 });
+
+async function withPasskey() {
+	if (working.value) return;
+	keying.value = true;
+	clearMessages();
+	try {
+		await enter(await signInWithPasskey());
+	} catch (e) {
+		if (!passkeyCancelled(e)) error.value = describe(e);
+	} finally {
+		keying.value = false;
+	}
+}
 
 // ── Google and Apple ────────────────────────────────────────────────────────
 
@@ -42,7 +57,10 @@ onMounted(async () => {
 const social = ref<Provider | null>(null);
 /** Signed in; the browser is on its way to the portal. */
 const leaving = ref(false);
-const working = computed(() => busy.value || !!social.value || leaving.value);
+/** Waiting on the browser's passkey prompt or the API's check of it. */
+const keying = ref(false);
+const canPasskey = ref(false);
+const working = computed(() => busy.value || !!social.value || leaving.value || keying.value);
 
 const via =
 	googleClientId && appleClientId ? "Google or Apple" : googleClientId ? "Google" : "Apple";
@@ -165,9 +183,12 @@ async function submit() {
 			<div v-if="social || leaving" class="p-alert p-alert--info" role="status">
 				{{ leaving ? "Opening your store…" : `Signing in with ${providerLabel[social!]}…` }}
 			</div>
+			<button v-if="canPasskey" class="p-btn p-btn--block" type="button" :disabled="working" @click="withPasskey">
+				{{ keying ? "Waiting for your passkey…" : "Sign in with a passkey" }}
+			</button>
 			<SocialSignIn :busy="working" @credential="onCredential" @problem="onProblem" />
 			<p class="p-muted p-small">
-				New to Mealgro? Create your account in the Mealgro app. Signing in here doesn't sign you out of the app. Forgot your password? Reset it in the app.
+				New to Mealgro? Create your account in the Mealgro app. Signing in here doesn't sign you out of the app. Forgot your password? Reset it in the app. Add a passkey under Sign-in once you're in.
 			</p>
 		</form>
 	</AuthLayout>
