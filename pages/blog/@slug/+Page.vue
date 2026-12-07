@@ -1,49 +1,128 @@
 <!-- One blog post: red opening band with the title, the cover, the text, and
      up to three more posts. -->
+<!-- One blog post: red opening band with the title, the cover, the text, and
+     up to three more posts. The post is read in the browser by
+     +onBeforeRender.client.ts; a slug with no post shows "not found". -->
 <script setup lang="ts">
-import { useData } from "vike-vue/useData";
+import { computed, watchEffect } from "vue";
+import { usePageContext } from "vike-vue/usePageContext";
+import { useConfig } from "vike-vue/useConfig";
+import { reload } from "vike/client/router";
 import SitePage from "../../../components/site/SitePage.vue";
 import BlogCard from "../../../components/site/BlogCard.vue";
-import { postDate } from "../../../lib/site/blog";
-import type { Data } from "./+data";
+import { postDate, SITE } from "../../../lib/site/blog";
+import { applyHeadTags, type HeadTag } from "../../../lib/site/head";
+import type { Data } from "./+onBeforeRender.client";
 
-const { post, html, others } = useData<Data>();
+const pageContext = usePageContext();
+const data = computed(() => pageContext.data as Data);
+const post = computed(() => (data.value.state === "ok" ? data.value : null));
+
+const config = useConfig();
+config(() => ({
+	title: post.value
+		? `${post.value.post.title} — Mealgro blog`
+		: data.value.state === "missing"
+			? "Post not found — Mealgro blog"
+			: "Mealgro blog",
+}));
+
+// What the build used to write into the page's <head>, set now that the post
+// is known. Put back when the page is left or another post is opened.
+watchEffect((onCleanup) => {
+	const d = data.value;
+	let tags: HeadTag[];
+	if (d.state === "ok") {
+		const p = d.post;
+		const url = `${SITE}/blog/${p.slug}`;
+		const description = p.summary || `${p.title}, on the Mealgro blog.`;
+		const jsonLd = JSON.stringify({
+			"@context": "https://schema.org",
+			"@type": "BlogPosting",
+			headline: p.title,
+			description,
+			image: p.cover_url ?? undefined,
+			datePublished: p.published_at,
+			dateModified: p.updated_at,
+			author: { "@type": "Person", name: p.author_name },
+			publisher: { "@type": "Organization", name: "Mealgro", url: SITE },
+			mainEntityOfPage: url,
+		}).replace(/</g, "\\u003c");
+		tags = [
+			{ meta: "description", content: description },
+			{ link: "canonical", href: url },
+			{ meta: "og:type", content: "article" },
+			{ meta: "og:url", content: url },
+			{ meta: "og:title", content: `${p.title} — Mealgro blog` },
+			{ meta: "og:description", content: description },
+			{ jsonLd },
+		];
+		if (p.cover_url) {
+			tags.push({ meta: "og:image", content: p.cover_url }, { meta: "twitter:card", content: "summary_large_image" });
+		}
+	} else {
+		// Not found or not read: keep it out of search results.
+		tags = [{ meta: "robots", content: "noindex" }];
+	}
+	onCleanup(applyHeadTags(tags));
+});
 </script>
 
 <template>
 	<SitePage>
-		<section class="s-stage head">
+		<template v-if="post">
+			<section class="s-stage head">
+				<div class="s-wrap head-in">
+					<a href="/blog" class="back">← The Mealgro blog</a>
+					<div v-if="post.post.tags.length" class="tags">
+						<span v-for="t in post.post.tags" :key="t" class="s-kick">{{ t }}</span>
+					</div>
+					<h1 class="title">{{ post.post.title }}</h1>
+					<p v-if="post.post.summary" class="s-lead s-muted lead">{{ post.post.summary }}</p>
+					<p class="byline">
+						{{ post.post.author_name }} · {{ postDate(post.post.published_at) }} ·
+						{{ post.post.reading_minutes }} min read
+					</p>
+				</div>
+			</section>
+
+			<section class="s-section body">
+				<div class="s-wrap">
+					<figure v-if="post.post.cover_url" class="cover">
+						<img :src="post.post.cover_url" alt="" />
+					</figure>
+					<article class="s-card sheet">
+						<!-- eslint-disable-next-line vue/no-v-html -- lib/site/blog renders it: raw HTML escaped, links checked -->
+						<div class="s-prose post" v-html="post.html" />
+					</article>
+				</div>
+			</section>
+
+			<section v-if="post.others.length" class="s-section more">
+				<div class="s-wrap">
+					<h2 class="s-h2 more-title">More from the blog</h2>
+					<div class="grid">
+						<BlogCard v-for="(p, i) in post.others" :key="p.id" :post="p" :tone="(i % 4) + 1" />
+					</div>
+				</div>
+			</section>
+		</template>
+
+		<section v-else class="s-stage head">
 			<div class="s-wrap head-in">
 				<a href="/blog" class="back">← The Mealgro blog</a>
-				<div v-if="post.tags.length" class="tags">
-					<span v-for="t in post.tags" :key="t" class="s-kick">{{ t }}</span>
-				</div>
-				<h1 class="title">{{ post.title }}</h1>
-				<p v-if="post.summary" class="s-lead s-muted lead">{{ post.summary }}</p>
-				<p class="byline">
-					{{ post.author_name }} · {{ postDate(post.published_at) }} · {{ post.reading_minutes }} min read
-				</p>
-			</div>
-		</section>
-
-		<section class="s-section body">
-			<div class="s-wrap">
-				<figure v-if="post.cover_url" class="cover">
-					<img :src="post.cover_url" alt="" />
-				</figure>
-				<article class="s-card sheet">
-					<!-- eslint-disable-next-line vue/no-v-html -- lib/site/blog renders it: raw HTML escaped, links checked -->
-					<div class="s-prose post" v-html="html" />
-				</article>
-			</div>
-		</section>
-
-		<section v-if="others.length" class="s-section more">
-			<div class="s-wrap">
-				<h2 class="s-h2 more-title">More from the blog</h2>
-				<div class="grid">
-					<BlogCard v-for="(p, i) in others" :key="p.id" :post="p" :tone="(i % 4) + 1" />
-				</div>
+				<template v-if="data.state === 'missing'">
+					<h1 class="title">This post isn't here.</h1>
+					<p class="s-lead s-muted lead">
+						It may have been taken down, or the link has a typo. The rest of the blog is a click away.
+					</p>
+					<a href="/blog" class="s-btn s-btn--primary">See all posts</a>
+				</template>
+				<template v-else>
+					<h1 class="title">We couldn't load this post.</h1>
+					<p class="s-lead s-muted lead">Check your connection and try again.</p>
+					<button type="button" class="s-btn s-btn--primary" @click="reload()">Try again</button>
+				</template>
 			</div>
 		</section>
 	</SitePage>

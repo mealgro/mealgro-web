@@ -1,8 +1,6 @@
-// A page for every published post, read when the site is built. A post
-// published later appears at the next build (see site-content.yml).
-import { fetchPosts } from "../../../lib/site/blog";
-
-export async function onBeforePrerenderStart() {
-	const posts = await fetchPosts();
-	return posts.map((p) => `/blog/${p.slug}`);
+/** One placeholder page, served for every `/blog/<slug>` by the rewrites in
+ *  firebase.json. The post is read in the browser (+onBeforeRender.client.ts),
+ *  so a newly published post needs no rebuild. */
+export function onBeforePrerenderStart() {
+	return ["/blog/_"];
 }

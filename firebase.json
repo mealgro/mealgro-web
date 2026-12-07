@@ -12,6 +12,10 @@
 				"source": "/.well-known/assetlinks.json",
 				"headers": [{ "key": "Content-Type", "value": "application/json" }]
 			}
+		],
+		"rewrites": [
+			{ "source": "/blog/*/index.pageContext.json", "destination": "/blog/_/index.pageContext.json" },
+			{ "source": "/blog/**", "destination": "/blog/_/index.html" }
 		]
 	}
 }

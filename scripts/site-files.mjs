@@ -1,6 +1,7 @@
 // After `vike build`: put the SEO files saved in the Mealgro console
 // (sitemap.xml, robots.txt, llms.txt) into dist/client, over the ones in
-// public/, and add the blog's posts to the sitemap.
+// public/, and make sure the sitemap lists /blog. Blog posts are read in the
+// browser, not here: publishing one needs no build.
 //
 // The API is read from MEALGRO_API (default https://api.mealgro.com/v1).
 // When it can't be reached the build keeps public/'s files: it never fails
@@ -26,9 +27,6 @@ async function read(path) {
 	}
 }
 
-const escapeXml = (s) =>
-	s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
-
 const files = (await read("/site/files")) ?? [];
 for (const file of files) {
 	if (!ALLOWED.has(file.name)) continue;
@@ -36,25 +34,16 @@ for (const file of files) {
 	console.log(`[site-files] ${file.name} from the console (${file.content.length} bytes)`);
 }
 
-// The blog in the sitemap: /blog and each post not already listed.
+// The blog in the sitemap, if the console's sitemap doesn't list it.
 const sitemapPath = join(OUT, "sitemap.xml");
-const posts = (await read("/site/blog")) ?? [];
-if (posts.length && existsSync(sitemapPath)) {
+if (existsSync(sitemapPath)) {
 	let xml = readFileSync(sitemapPath, "utf8");
-	if (xml.includes("</urlset>")) {
-		const entries = [];
-		const listed = (loc) => xml.includes(`<loc>${loc}</loc>`) || xml.includes(`<loc>${loc.replace("https:", "http:")}</loc>`);
-		if (!listed(`${SITE}/blog`)) entries.push(`<url>\n  <loc>${SITE}/blog</loc>\n  <changefreq>weekly</changefreq>\n</url>`);
-		for (const post of posts) {
-			const loc = `${SITE}/blog/${escapeXml(post.slug)}`;
-			if (listed(loc)) continue;
-			const lastmod = (post.updated_at || post.published_at || "").slice(0, 10);
-			entries.push(`<url>\n  <loc>${loc}</loc>${lastmod ? `\n  <lastmod>${lastmod}</lastmod>` : ""}\n</url>`);
-		}
-		if (entries.length) {
-			xml = xml.replace("</urlset>", `${entries.join("\n")}\n</urlset>`);
-			writeFileSync(sitemapPath, xml);
-			console.log(`[site-files] sitemap.xml: ${entries.length} blog address(es) added`);
-		}
+	const listed = [`${SITE}/blog`, `${SITE}/blog/`].some(
+		(loc) => xml.includes(`<loc>${loc}</loc>`) || xml.includes(`<loc>${loc.replace("https:", "http:")}</loc>`),
+	);
+	if (!listed && xml.includes("</urlset>")) {
+		xml = xml.replace("</urlset>", `<url>\n  <loc>${SITE}/blog</loc>\n  <changefreq>weekly</changefreq>\n</url>\n</urlset>`);
+		writeFileSync(sitemapPath, xml);
+		console.log("[site-files] sitemap.xml: /blog added");
 	}
 }

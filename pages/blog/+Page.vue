@@ -1,20 +1,29 @@
-<!-- mealgro.com/blog: the posts written in the console, newest first. The
+<!-- mealgro.com/blog: the posts written in the console, newest first, read
+     from the API in the browser so a new post shows without a rebuild. The
      newest leads, large; the rest sit in a grid. Tags filter in the page. -->
 <script setup lang="ts">
-import { computed, ref } from "vue";
-import { useData } from "vike-vue/useData";
+import { computed, onMounted, ref, shallowRef } from "vue";
 import SitePage from "../../components/site/SitePage.vue";
 import DocHero from "../../components/site/DocHero.vue";
 import BlogCard from "../../components/site/BlogCard.vue";
-import { postDate } from "../../lib/site/blog";
-import type { Data } from "./+data";
+import { fetchPosts, postDate, type BlogPostSummary } from "../../lib/site/blog";
 
-const { posts } = useData<Data>();
+const posts = shallowRef<BlogPostSummary[]>([]);
+const status = ref<"loading" | "ready" | "error">("loading");
 const tag = ref<string | null>(null);
-const tags = computed(() => [...new Set(posts.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b)));
-const shown = computed(() => (tag.value ? posts.filter((p) => p.tags.includes(tag.value!)) : posts));
+const tags = computed(() => [...new Set(posts.value.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b)));
+const shown = computed(() => (tag.value ? posts.value.filter((p) => p.tags.includes(tag.value!)) : posts.value));
 const lead = computed(() => shown.value[0]);
 const rest = computed(() => shown.value.slice(1));
+
+async function load() {
+	status.value = "loading";
+	const res = await fetchPosts();
+	if (res.ok) posts.value = res.data;
+	status.value = res.ok ? "ready" : "error";
+}
+
+onMounted(load);
 </script>
 
 <template>
@@ -40,7 +49,16 @@ const rest = computed(() => shown.value.slice(1));
 					</button>
 				</div>
 
-				<p v-if="!posts.length" class="empty s-card">
+				<div v-if="status === 'loading'" class="grid" aria-busy="true" aria-label="Loading posts">
+					<div v-for="n in 3" :key="n" class="s-card ghost" />
+				</div>
+
+				<div v-else-if="status === 'error'" class="empty s-card" role="alert">
+					<p>We couldn't load the posts. Check your connection and try again.</p>
+					<button type="button" class="s-btn s-btn--primary" @click="load">Try again</button>
+				</div>
+
+				<p v-else-if="!posts.length" class="empty s-card">
 					The first posts are on their way. In the meantime, the best stories are in the app.
 				</p>
 
@@ -95,9 +113,29 @@ const rest = computed(() => shown.value.slice(1));
 	color: var(--surface);
 }
 .empty {
+	display: grid;
+	justify-items: center;
+	gap: 16px;
 	padding: clamp(32px, 5vw, 56px);
 	font-size: 18px;
 	text-align: center;
+}
+.ghost {
+	min-height: 380px;
+	animation: ghost 1.4s ease-in-out infinite alternate;
+}
+@keyframes ghost {
+	from {
+		opacity: 0.55;
+	}
+	to {
+		opacity: 1;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ghost {
+		animation: none;
+	}
 }
 .featured {
 	display: grid;

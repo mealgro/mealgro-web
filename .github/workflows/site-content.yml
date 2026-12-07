@@ -1,5 +1,6 @@
-# Rebuilds and deploys the site when what it takes from the API changes: the
-# SEO files and the blog posts written in the Mealgro console.
+# Rebuilds and deploys the site when what it takes from the API at build time
+# changes: the SEO files saved in the Mealgro console. Blog posts are read in
+# the browser and need no build; the API's fingerprint leaves them out.
 #
 # Every 15 minutes it asks the API for a fingerprint of that content
 # (GET /v1/site/version). A fingerprint already built is remembered as an

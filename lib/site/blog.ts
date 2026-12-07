@@ -1,9 +1,8 @@
 import { Marked } from "marked";
 
-/** The blog's posts, written in the Mealgro console. The site is static: posts
- *  are read from the API when the site is built (`GET /v1/site/blog`), and a
- *  scheduled build (.github/workflows/site-content.yml) rebuilds it when they
- *  change. */
+/** The blog's posts, written in the Mealgro console and read from the API in
+ *  the browser (`GET /v1/site/blog`, `GET /v1/site/blog/<slug>`), so a post
+ *  is on the site as soon as it is published, with no rebuild. */
 
 export interface BlogPostSummary {
 	id: string;
@@ -24,29 +23,30 @@ export interface BlogPost extends BlogPostSummary {
 	body: string;
 }
 
-/** Where the build reads posts from. `MEALGRO_API` overrides (a staging API);
- *  a development build reads the local API. */
-export function apiBase(): string {
-	const override = typeof process !== "undefined" ? process.env.MEALGRO_API : undefined;
-	if (override) return override.replace(/\/$/, "");
-	return import.meta.env.DEV ? "http://api.mealgro.local:5801/v1" : "https://api.mealgro.com/v1";
-}
+/** Same base as lib/portal/http.ts: in development the dev server proxies
+ *  `/api` to the local API (see vite.config.ts). */
+const apiBase = () => (import.meta.env.DEV ? "/api/v1" : "https://api.mealgro.com/v1");
 
-async function read<T>(path: string): Promise<T | null> {
+/** What a read came back with: the data, "missing" for a 404, or "error"
+ *  when the API couldn't be reached or answered otherwise. */
+export type Read<T> = { ok: true; data: T } | { ok: false; reason: "missing" | "error" };
+
+async function read<T>(path: string): Promise<Read<T>> {
 	try {
 		const res = await fetch(`${apiBase()}${path}`, { headers: { Accept: "application/json" } });
-		if (!res.ok) return null;
-		const body = (await res.json()) as { status: string; data?: T };
-		return body.status === "success" && body.data !== undefined ? body.data : null;
-	} catch (err) {
-		console.warn(`[blog] ${path} not read: ${err instanceof Error ? err.message : String(err)}`);
-		return null;
+		if (res.status === 404) return { ok: false, reason: "missing" };
+		if (!res.ok) return { ok: false, reason: "error" };
+		const body = (await res.json()) as { status: string; data?: T; error?: { name?: string } };
+		if (body.status === "success" && body.data !== undefined) return { ok: true, data: body.data };
+		// The API answers a missing post with HTTP 200 and this error name.
+		return { ok: false, reason: body.error?.name === "BlogErrorNotFound" ? "missing" : "error" };
+	} catch {
+		return { ok: false, reason: "error" };
 	}
 }
 
-/** Published posts, newest first; none when the API can't be reached, so a
- *  build never fails on it. */
-export const fetchPosts = async () => (await read<BlogPostSummary[]>("/site/blog")) ?? [];
+/** Published posts, newest first. */
+export const fetchPosts = () => read<BlogPostSummary[]>("/site/blog");
 
 export const fetchPost = (slug: string) => read<BlogPost>(`/site/blog/${encodeURIComponent(slug)}`);
 
