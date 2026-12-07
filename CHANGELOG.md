@@ -23,3 +23,4 @@
   SEO files saved in the console still reach the site only through a build.
   With the API's `/v1/site/version` no longer counting blog posts, it
   rebuilds only for those files.
+- `bun.lock` is no longer in `.gitignore`: the lock file is committed.

@@ -144,8 +144,5 @@ dist
 .cdk.staging
 cdk.out
 
-# Bun lock file
-bun.lock
-
 # Firebase
 .firebase
