@@ -137,7 +137,7 @@ function send<T>(path: string, form: FormData, auth: string | null, onProgress?:
 		xhr.onerror = () => reject(networkError());
 		xhr.ontimeout = () => reject(networkError());
 		xhr.onload = () => {
-			let json: Envelope<T> | null = null;
+			let json: Envelope<T> | null;
 			try {
 				json = JSON.parse(xhr.responseText);
 			} catch {

@@ -68,4 +68,14 @@ export default tseslint.config(
       },
     },
   },
+
+  {
+    // Build scripts run in Node.
+    files: ["scripts/**"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
 );

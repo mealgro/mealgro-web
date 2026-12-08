@@ -9,8 +9,11 @@
   cross-spawn 7.1.2, websocket-driver 0.8.3, @grpc/grpc-js 1.14.7 (past
   Firestore's `~1.9`: no 1.9 release has the fix; the browser build doesn't
   use gRPC), brace-expansion 1.1.22, source-map-js 1.3.0 and
-  postcss-selector-parser 7.2.1. eslint 9 is deprecated; eslint 10 is a
-  separate move.
+  postcss-selector-parser 7.2.1.
+- eslint 10.16 (eslint 9 is deprecated), with @eslint/js 10 and
+  typescript-eslint 8.75. `scripts/` lints with Node's globals, and the ads
+  upload no longer sets a value it overwrites (eslint 10's
+  `no-useless-assignment`); `bun run lint` has no errors.
 
 ### Changed
 - CI: `checkout` v5 and `cache/restore`/`cache/save` v6.1.0, pinned to
