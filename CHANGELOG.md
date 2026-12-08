@@ -16,6 +16,8 @@
   `no-useless-assignment`); `bun run lint` has no errors.
 
 ### Changed
+- CI: the Firebase deploy can also be run by hand (`workflow_dispatch`),
+  to deploy main after commits pushed with `[skip ci]`.
 - CI: `checkout` v5 and `cache/restore`/`cache/save` v6.1.0, pinned to
   their commits, which run on Node.js 24 (v4 ran on the deprecated Node.js
   20).

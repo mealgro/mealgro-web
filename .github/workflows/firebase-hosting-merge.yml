@@ -6,6 +6,8 @@ on:
   push:
     branches:
       - main
+  # Deploys main by hand, e.g. after commits pushed with [skip ci].
+  workflow_dispatch:
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
