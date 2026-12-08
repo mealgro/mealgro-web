@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Security
+- Dependency fixes from the 2026-12-07 security report: vue 3.5.47, vite
+  7.3.8, typescript-eslint 8.74 (minimatch 11), eslint-plugin-vue 10.13, and
+  `overrides` (honoured by bun and by the npm install in CI) for
+  cross-spawn 7.1.2, websocket-driver 0.8.3, @grpc/grpc-js 1.14.7 (past
+  Firestore's `~1.9`: no 1.9 release has the fix; the browser build doesn't
+  use gRPC), brace-expansion 1.1.22, source-map-js 1.3.0 and
+  postcss-selector-parser 7.2.1. eslint 9 is deprecated; eslint 10 is a
+  separate move.
+
 ### Changed
 - CI: `checkout` v5 and `cache/restore`/`cache/save` v6.1.0, pinned to
   their commits, which run on Node.js 24 (v4 ran on the deprecated Node.js
