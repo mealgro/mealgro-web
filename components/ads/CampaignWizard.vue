@@ -171,7 +171,7 @@ async function checkFile(file: File, url: string): Promise<string> {
 	if (form.format === "banner" && !isImage) return "Banners take one image: JPG, PNG or WebP.";
 	if (form.format === "feed" && !isVideo) return "Feed ads take a video: MP4 or MOV, portrait, 5 to 30 seconds.";
 	if (isImage) {
-		if (file.size > 20 * MB) return "Images can be at most 20 MB.";
+		if (file.size > 50 * MB) return "Images can be at most 50 MB.";
 		try {
 			const { w } = await imageSize(url);
 			if (w < 1080) return `Images must be at least 1080 pixels wide. This one is ${w}.`;
@@ -180,7 +180,7 @@ async function checkFile(file: File, url: string): Promise<string> {
 		}
 		return "";
 	}
-	if (file.size > 50 * MB) return "Videos can be at most 50 MB.";
+	if (file.size > 1024 * MB) return "Videos can be at most 1 GB.";
 	try {
 		const { w, h, secs } = await videoInfo(url);
 		if (w && h && h <= w) return "Videos must be portrait (9:16), like 1080×1920.";
@@ -561,7 +561,7 @@ const blockedWhy = computed(() => {
 					<div>
 						<h2 id="w2-h">Your ad</h2>
 						<p class="p-muted">
-							<template v-if="form.format === 'feed'">A portrait video (9:16, like 1080×1920), 5 to 30 seconds, up to 50 MB, MP4 or MOV. It plays muted, with a sound button.</template>
+							<template v-if="form.format === 'feed'">A portrait video (9:16, like 1080×1920), 5 to 30 seconds, up to 1 GB, MP4 or MOV. It plays muted, with a sound button.</template>
 							<template v-else>One image, 1290×360. Keep words and logos in the middle 1080×360: phones cut off the sides.</template>
 						</p>
 					</div>

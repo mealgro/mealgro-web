@@ -64,13 +64,38 @@ function requestOptions(pk: Record<string, unknown>): PublicKeyCredentialRequest
 export const passkeyCancelled = (e: unknown) =>
 	e instanceof DOMException && (e.name === "NotAllowedError" || e.name === "AbortError");
 
-/** Signs in with a passkey the browser offers. */
-export async function signInWithPasskey(): Promise<AuthResponse> {
+/** Whether the browser can offer passkeys in a field's autofill (WebAuthn
+ *  conditional mediation): the field marked `autocomplete="username webauthn"`. */
+export async function passkeyAutofillSupported(): Promise<boolean> {
+	if (!passkeysSupported()) return false;
+	try {
+		return (await window.PublicKeyCredential.isConditionalMediationAvailable?.()) === true;
+	} catch {
+		return false;
+	}
+}
+
+/** How long a sign-in ceremony lives on the API (`CEREMONY_SECS`, 180 s),
+ *  less a margin: autofill waits on the page, so it starts a new one sooner. */
+export const PASSKEY_CEREMONY_MS = 170_000;
+
+/** Signs in with a passkey the browser offers. With `autofill`, the browser
+ *  offers them in the autofill of the field marked `username webauthn` and the
+ *  promise waits until one is picked or `autofill.signal` aborts; `onChosen`
+ *  runs once one is picked, before the API checks it. Without, it asks in its
+ *  own prompt. */
+export async function signInWithPasskey(autofill?: {
+	signal: AbortSignal;
+	onChosen?: () => void;
+}): Promise<AuthResponse> {
 	const c = await anonymous<Ceremony>("POST", "/auth/passkey/start", {});
+	if (autofill?.signal.aborted) throw new DOMException("Autofill stopped", "AbortError");
 	const cred = (await navigator.credentials.get({
 		publicKey: requestOptions(c.options.publicKey),
+		...(autofill ? { mediation: "conditional" as CredentialMediationRequirement, signal: autofill.signal } : {}),
 	})) as PublicKeyCredential | null;
 	if (!cred) throw new DOMException("No passkey chosen", "NotAllowedError");
+	autofill?.onChosen?.();
 	const r = cred.response as AuthenticatorAssertionResponse;
 	return anonymous<AuthResponse>("POST", "/auth/passkey/finish", {
 		ticket: c.ticket,

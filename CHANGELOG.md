@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Added
+- **Vendor portal: passkeys in the phone field's autofill** (`/account/login`).
+  Where the browser supports WebAuthn conditional mediation, the passkeys it
+  holds for mealgro.com are listed under the phone field
+  (`autocomplete="username webauthn"`); picking one signs in with no number
+  or password typed. The "Sign in with a passkey" button and the phone and
+  password form stay. The page starts a fresh challenge before the API's
+  three minutes run out, and stops it when the button or the form is used.
+
+### Changed
+- Upload limits: documents up to 50 MB each (was 20 MB) and 95 MB per send
+  (Cloudflare's 100 MB request cap, was 45 MB); ads images up to 50 MB and
+  videos up to 1 GB, with the ads upload timeout raised to an hour.
+
 ### Security
 - Dependency fixes from the 2026-12-07 security report: vue 3.5.47, vite
   7.3.8, typescript-eslint 8.74 (minimatch 11), eslint-plugin-vue 10.13, and

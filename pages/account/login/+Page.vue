@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import AuthLayout from "../../../components/portal/AuthLayout.vue";
 import HomeLink from "../../../components/portal/HomeLink.vue";
 import SocialSignIn from "../../../components/portal/SocialSignIn.vue";
 import { describe } from "../../../lib/portal/format";
-import { passkeyCancelled, passkeysSupported, signInWithPasskey } from "../../../lib/portal/passkeys";
+import {
+	PASSKEY_CEREMONY_MS,
+	passkeyAutofillSupported,
+	passkeyCancelled,
+	passkeysSupported,
+	signInWithPasskey,
+} from "../../../lib/portal/passkeys";
 import { session } from "../../../lib/portal/session";
 import {
 	appleClientId,
@@ -35,11 +41,18 @@ onMounted(async () => {
 		// Storage blocked: the message is simply not shown.
 	}
 	canPasskey.value = passkeysSupported();
-	if (await session.restore()) location.replace(returnTo());
+	if (await session.restore()) {
+		location.replace(returnTo());
+		return;
+	}
+	void startAutofill();
 });
+
+onBeforeUnmount(stopAutofill);
 
 async function withPasskey() {
 	if (working.value) return;
+	stopAutofill();
 	keying.value = true;
 	clearMessages();
 	try {
@@ -48,6 +61,49 @@ async function withPasskey() {
 		if (!passkeyCancelled(e)) error.value = describe(e);
 	} finally {
 		keying.value = false;
+		if (!leaving.value) void startAutofill();
+	}
+}
+
+// ── Passkeys in the phone field's autofill ──────────────────────────────────
+// The browser lists the passkeys it holds for mealgro.com under the phone
+// field (`autocomplete="username webauthn"`); picking one signs in, no number
+// or password typed. The button above stays for browsers without it.
+
+let autofill: AbortController | null = null;
+let autofillRenew: ReturnType<typeof setTimeout> | undefined;
+
+function stopAutofill() {
+	clearTimeout(autofillRenew);
+	autofill?.abort();
+	autofill = null;
+}
+
+async function startAutofill() {
+	stopAutofill();
+	if (!(await passkeyAutofillSupported())) return;
+	const ctl = new AbortController();
+	autofill = ctl;
+	// The API's ceremony runs out while the page waits: start a fresh one.
+	autofillRenew = setTimeout(() => void startAutofill(), PASSKEY_CEREMONY_MS);
+	try {
+		const res = await signInWithPasskey({
+			signal: ctl.signal,
+			onChosen: () => {
+				clearTimeout(autofillRenew);
+				keying.value = true;
+				clearMessages();
+			},
+		});
+		await enter(res);
+	} catch (e) {
+		// Stopped by us (renewed, the button, the form): nothing to say.
+		if (ctl.signal.aborted) return;
+		if (keying.value && !passkeyCancelled(e)) error.value = describe(e);
+		// Offer them again, unless the start itself failed (no retry loop).
+		if (keying.value) setTimeout(() => void startAutofill(), 0);
+	} finally {
+		if (autofill === ctl && keying.value) keying.value = false;
 	}
 }
 
@@ -136,6 +192,7 @@ function onProblem(text: string, tone: "error" | "info") {
 
 async function submit() {
 	if (working.value) return;
+	stopAutofill();
 	busy.value = true;
 	clearMessages();
 	try {
@@ -148,6 +205,7 @@ async function submit() {
 		location.assign(returnTo());
 	} catch (e) {
 		error.value = describe(e);
+		void startAutofill();
 	} finally {
 		busy.value = false;
 	}
@@ -171,7 +229,7 @@ async function submit() {
 			</div>
 			<label class="p-field">
 				<span>Phone number</span>
-				<input v-model="phone" class="p-input" type="tel" inputmode="tel" autocomplete="username" maxlength="20" placeholder="+234 901 234 5678" required />
+				<input v-model="phone" class="p-input" type="tel" inputmode="tel" autocomplete="username webauthn" maxlength="20" placeholder="+234 901 234 5678" required />
 			</label>
 			<label class="p-field">
 				<span>Password</span>

@@ -20,9 +20,10 @@ import {
 	type PlaceSuggestion,
 } from "../../lib/documents/api";
 
-const MAX_FILE = 20 * 1024 * 1024;
-/** What the API's proxy takes in one request, less room for the form. */
-const MAX_TOTAL = 45 * 1024 * 1024;
+const MAX_FILE = 50 * 1024 * 1024;
+/** What one request may carry through Cloudflare (100 MB on our plan), less
+ *  room for the form. */
+const MAX_TOTAL = 95 * 1024 * 1024;
 
 const token = ref("");
 const view = ref<DocumentRequestView | null>(null);
@@ -101,7 +102,7 @@ function pick(kind: string, e: Event) {
 	const f = input.files?.[0] ?? null;
 	fileErrors.value[kind] = "";
 	if (f && f.size > MAX_FILE) {
-		fileErrors.value[kind] = "That file is over 20 MB. Use a smaller one.";
+		fileErrors.value[kind] = "That file is over 50 MB. Use a smaller one.";
 		input.value = "";
 		files.value[kind] = null;
 		return;
@@ -214,7 +215,7 @@ async function send() {
 	if (!v || missing.value.length || sending.value) return;
 	const total = v.documents.reduce((sum, d) => sum + (files.value[d.kind]?.size ?? 0), 0);
 	if (total > MAX_TOTAL) {
-		sendError.value = "These files are too large to send together (45 MB at most). Use smaller scans or photos.";
+		sendError.value = "These files are too large to send together (95 MB at most). Use smaller scans or photos.";
 		return;
 	}
 	const form = new FormData();
@@ -301,7 +302,7 @@ const expires = computed(() =>
 
 			<fieldset v-if="view.documents.length" class="p-fieldset p-stack-sm">
 				<legend>{{ isRider ? "Photos" : "Documents" }}</legend>
-				<p class="p-hint">{{ isRider ? "A clear photo each, up to 20 MB." : "An image or a PDF each, up to 20 MB." }}</p>
+				<p class="p-hint">{{ isRider ? "A clear photo each, up to 50 MB." : "An image or a PDF each, up to 50 MB." }}</p>
 				<label v-for="d in view.documents" :key="d.kind" class="p-field">
 					<span>{{ d.label }}</span>
 					<input

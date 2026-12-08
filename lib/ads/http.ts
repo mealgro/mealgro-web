@@ -73,8 +73,8 @@ function headers(auth: string | null, json: boolean): Record<string, string> {
 }
 
 const REQUEST_TIMEOUT_MS = 30_000;
-/** A 50 MB video on a slow line. */
-const UPLOAD_TIMEOUT_MS = 10 * 60_000;
+/** A 1 GB video at ~2.5 Mbps. */
+const UPLOAD_TIMEOUT_MS = 60 * 60_000;
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
