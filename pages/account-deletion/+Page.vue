@@ -145,8 +145,8 @@ const kept: KeptRecord[] = [
 		period: "Up to 7 years",
 	},
 	{
-		data: "Riders' identity (KYC) documents",
-		why: "Legal checks on who delivered for us, and fraud prevention",
+		data: "Riders' and vendors' identity (KYC) and business documents",
+		why: "Legal checks on who sells and delivers on Mealgro, and fraud prevention",
 		period: "Up to 7 years",
 	},
 	{
