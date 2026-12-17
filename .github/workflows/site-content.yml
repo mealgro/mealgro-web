@@ -50,7 +50,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - run: npm install && npm run build
+      # The versions in bun.lock, the ones tested here. `npm install` doesn't
+      # read that file and took whatever was newest.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.2
+      - run: bun install --frozen-lockfile && bun run build
         env:
           PUBLIC_ENV__GOOGLE_CLIENT_ID: ${{ vars.PUBLIC_ENV__GOOGLE_CLIENT_ID }}
           PUBLIC_ENV__APPLE_CLIENT_ID: ${{ vars.PUBLIC_ENV__APPLE_CLIENT_ID }}

@@ -16,10 +16,19 @@
   (Cloudflare's 100 MB request cap, was 45 MB); ads images up to 50 MB and
   videos up to 1 GB, with the ads upload timeout raised to an hour.
 
+- All packages on their latest releases, among them vike 0.5, vite 8,
+  firebase 13, marked 18, gsap 3.15 and lenis 1.3. TypeScript stays on 6.0:
+  typescript-eslint supports nothing newer than 6.0 yet, and crashes on 7.
+
+### Fixed
+- The Firebase deploys install the versions in `bun.lock` (`bun install
+  --frozen-lockfile`). They ran `npm install`, which ignores that file, and
+  failed once vike-vue 0.9.18 asked for a newer vike than the site used.
+
 ### Security
 - Dependency fixes from the 2026-12-07 security report: vue 3.5.47, vite
   7.3.8, typescript-eslint 8.74 (minimatch 11), eslint-plugin-vue 10.13, and
-  `overrides` (honoured by bun and by the npm install in CI) for
+  `overrides` (honoured by bun) for
   cross-spawn 7.1.2, websocket-driver 0.8.3, @grpc/grpc-js 1.14.7 (past
   Firestore's `~1.9`: no 1.9 release has the fix; the browser build doesn't
   use gRPC), brace-expansion 1.1.22, source-map-js 1.3.0 and
