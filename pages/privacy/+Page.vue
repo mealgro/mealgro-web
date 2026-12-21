@@ -6,7 +6,7 @@ import LegalDoc from "../../components/site/LegalDoc.vue";
 
 const pageTitle = "Privacy Policy";
 const entityName = "Mealgro Logistics Ltd";
-const lastReviewed = "8 November 2026";
+const lastReviewed = "21 December 2026";
 
 const content = `## 1. Introduction
 
@@ -92,7 +92,7 @@ We collect only the information essential for you to create an account and use o
 
 7.4 Users may not extract, download, reproduce, distribute, publicly perform, or otherwise use Audio Content outside of its intended use within the Mealgro application, without our prior written consent.
 
-7.5 If you believe any Audio Content on our Platform infringes your copyright or other intellectual property rights, contact us at **info@mealgro.com** with sufficient detail to allow us to identify and investigate the content. We will review and respond to legitimate claims in accordance with applicable law.
+7.5 If you believe any Audio Content on our Platform infringes your copyright or other intellectual property rights, contact us at **support@mealgro.com** with sufficient detail to allow us to identify and investigate the content. We will review and respond to legitimate claims in accordance with applicable law.
 
 7.6 All rights, title, and interest in the Audio Content remain with Mealgro or its licensors. Nothing in this section transfers any ownership rights to Users.
 
@@ -227,9 +227,15 @@ We may use and analyse your information to:
 
 18.1 We retain personal information for as long as necessary to fulfil the purposes described in this Policy, comply with our legal obligations, resolve disputes, and enforce our agreements.
 
-18.2 As a general rule, personal information is retained for seven (7) years after your last active use of the Platform, in line with our Records Retention Policy, unless a longer or shorter period is required by law.
+18.2 How long we keep each kind of information:
 
-18.3 We may retain information beyond your deletion request where there is an ongoing investigation or dispute, where required by law, or where necessary for legitimate business interests such as fraud prevention.
+- **Your account and profile** (name, phone number, email, photo, addresses, saved items, follows, devices and notifications) are kept while your account is open, and deleted when your account is deleted (see Section 24).
+- **Orders and payments** are kept for seven (7) years from the date of the order, as tax and accounting law requires. When your account is deleted, your name, phone number and address are removed from them.
+- **Wallet, payout and withdrawal records** are kept for seven (7) years, as financial record-keeping law requires.
+- **Identity checks** (for Vendor owners and Riders, including government ID details and documents) are kept for seven (7) years after the account closes, to meet legal obligations and to prevent the same identity being used for fraud.
+- **Rider delivery routes** are kept for three (3) months and then deleted (see Section 12.5).
+
+18.3 We may keep information for longer than set out above where there is an ongoing investigation or dispute, or where the law requires it. Once a retention period ends, the information is deleted or de-identified.
 
 ## 19. Security
 
@@ -265,11 +271,11 @@ You may exercise these rights by emailing **support@mealgro.com** or completing 
 
 ## 21. Children's Privacy
 
-21.1 Our Services are not directed at, and are not intended for use by, individuals under the age of 18. We do not knowingly collect personal information from children.
+21.1 Our Services are not directed at, and may not be used by, individuals under the age of 18. Everyone creating an account confirms they are 18 or older, and we do not knowingly collect personal information from children.
 
-21.2 If we become aware that we have inadvertently collected personal information from a child without appropriate parental or guardian consent, we will take reasonable steps to delete that information promptly.
+21.2 If we become aware that an account belongs to someone under 18, we will close it and delete their personal information promptly, except where the law requires us to keep it.
 
-21.3 If you are a parent or guardian and believe your child has provided personal information to us, please contact us at **info@mealgro.com** so we can investigate and take appropriate action.
+21.3 If you are a parent or guardian and believe your child has provided personal information to us, please contact us at **support@mealgro.com** so we can investigate and take appropriate action.
 
 ## 22. Marketing Communications
 
@@ -305,8 +311,8 @@ This Policy is governed by the laws of the Federal Republic of Nigeria. Where an
 
 If you have questions about this Policy or how we handle your personal information, please contact us:
 
-- **General enquiries:** info@mealgro.com
-- **Data Protection Officer:** info@mealgro.com
+- **General enquiries:** support@mealgro.com
+- **Data Protection Officer:** support@mealgro.com
 - **Registered address:** Sungold estate galadimawa Close D No 7
 
 In compliance with the Nigeria Data Protection Act (NDPA) 2023, Mealgro has appointed a Data Protection Officer responsible for overseeing our data protection strategy and implementation.`;

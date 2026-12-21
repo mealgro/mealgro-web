@@ -57,7 +57,7 @@ const COLUMNS = [
       <div class="wordmark chunk" aria-hidden="true"><span class="lw" data-chars>mealgro</span></div>
       <div class="legal">
         <span>© {{ year }} Mealgro</span>
-        <span><a href="/terms">Terms of service</a> · <a href="/privacy">Privacy policy</a></span>
+        <span><a href="/terms">Terms of service</a> · <a href="/rider-terms">Rider terms</a> · <a href="/privacy">Privacy policy</a></span>
       </div>
     </div>
   </footer>

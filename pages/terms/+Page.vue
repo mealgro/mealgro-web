@@ -6,7 +6,7 @@ import LegalDoc from "../../components/site/LegalDoc.vue";
 
 const pageTitle = "Terms of Service";
 const entityName = "MealGro Logistics Ltd";
-const lastUpdated = "23 July 2026";
+const lastUpdated = "21 December 2026";
 
 const content = `## 1. Introduction
 
@@ -20,7 +20,7 @@ const content = `## 1. Introduction
 
 ## 2. Acceptance of Terms
 
-2.1 By creating an account, downloading the app, browsing the Platform, or placing an order, you confirm that you have read, understood, and agree to be bound by these Terms and our Privacy Policy.
+2.1 Before your account is created, you will be shown these Terms and our Privacy Policy and asked to confirm that you are at least 18 years old and that you accept them, by selecting "I accept". If you do not select "I accept", no account is created. By selecting "I accept", and by using the Platform, you confirm that you have read, understood, and agree to be bound by these Terms and our Privacy Policy.
 
 2.2 If you do not agree to these Terms, you must not access or use the Platform.
 
@@ -50,13 +50,13 @@ const content = `## 1. Introduction
 
 ## 4. Eligibility
 
-4.1 You must be at least 18 years old, or the age of legal majority in your jurisdiction, to create an account and transact on the Platform. Minors may only use the Platform under the supervision of a parent or legal guardian who accepts these Terms on their behalf.
+4.1 You must be at least 18 years old, or the age of legal majority in your jurisdiction if that is higher, to create an account, place an Order, or otherwise use the Platform. The Platform is not intended for anyone under 18. Vendor owners and Riders confirm their age through the identity check described in Section 6.5.
 
 4.2 You must be able to form legally binding contracts under Nigerian law or the law of your jurisdiction.
 
 4.3 You must provide accurate, current, and complete registration information and keep it up to date.
 
-4.4 We may refuse to register, or may suspend or terminate, any User who does not meet these eligibility requirements or who we reasonably believe has provided false information.
+4.4 We may refuse to register, or may suspend or terminate, any User who does not meet these eligibility requirements, including any User we reasonably believe is under 18, or who we reasonably believe has provided false information.
 
 ## 5. Scope of Services
 
@@ -189,7 +189,7 @@ const content = `## 1. Introduction
 
 16.3 Refunds may be issued in full, in part, as a Wallet credit, or reversed to the original payment method, at MealGro's reasonable discretion, having regard to the nature of the issue and the evidence provided.
 
-16.4 MealGro may recover the cost of a valid refund from the responsible Vendor or Rider in accordance with the applicable Vendor or Rider agreement.
+16.4 MealGro may recover the cost of a valid refund from the responsible Vendor or Rider in accordance with the Vendor Terms or the Rider Terms.
 
 16.5 Refunds are not guaranteed for issues arising from a Customer's own error (for example, providing an incorrect delivery address) or from subjective dissatisfaction with taste or portion size where the item matches the listing.
 
@@ -355,7 +355,7 @@ const content = `## 1. Introduction
 
 34.1 The Platform requests access to your device location to show nearby Vendors, calculate delivery distances and fees, and enable live GPS tracking of Orders in progress.
 
-34.2 Riders' location is shared with the relevant Customer and Vendor only for the duration of an active delivery, for the purpose of that delivery.
+34.2 Riders' location is shared with the relevant Customer and Vendor only for the duration of an active delivery, for the purpose of that delivery. What MealGro's own team can see is set out in Section 34.5.
 
 34.3 You may disable location permissions through your device settings; doing so may limit or disable core ordering and delivery-tracking features.
 
@@ -395,7 +395,7 @@ const content = `## 1. Introduction
 
 38.1 MealGro is not responsible for delays, damage, spillage, temperature loss, or other issues arising during delivery caused by traffic conditions, weather, road conditions, or Rider error, except to the extent caused by MealGro's own negligence in the design or operation of the Platform's delivery-matching systems.
 
-38.2 Where a Rider is responsible for damage or loss during delivery, the Customer's remedy is a refund or replacement in accordance with Section 16, and MealGro will pursue recovery from the responsible Rider in accordance with the applicable Rider agreement.
+38.2 Where a Rider is responsible for damage or loss during delivery, the Customer's remedy is a refund or replacement in accordance with Section 16, and MealGro will pursue recovery from the responsible Rider in accordance with the Rider Terms.
 
 38.3 MealGro is not liable for the acts of a Rider that fall outside the scope of the delivery task assigned through the Platform.
 
@@ -535,15 +535,14 @@ const content = `## 1. Introduction
 54.1 For questions about these Terms, to submit a copyright takedown notice, to exercise your data protection rights, or for any other query, please contact:
 
 **MealGro Logistics Ltd**
-Email: info@mealgro.com
-Data Protection Officer: supportc@mealgro.com
-Customer Support: support@mealgro.com
+Email and Customer Support: support@mealgro.com
+Data Protection Officer: support@mealgro.com
 
 54.2 We aim to acknowledge all written enquiries within 5 business days.
 
 ---
 
-*These Terms and Conditions were last updated on 23 July 2026 and are available on the MealGro website and mobile application in accordance with Section 53.*`;
+*These Terms and Conditions were last updated on 21 December 2026 and are available on the MealGro website and mobile application in accordance with Section 53.*`;
 </script>
 
 <template>
