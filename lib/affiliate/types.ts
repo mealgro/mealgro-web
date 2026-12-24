@@ -38,8 +38,13 @@ export type Program = {
 	active: boolean;
 	message: string | null;
 	reward: Amount | null;
+	/** Orders a vendor completes, once approved, before the reward is paid; 0
+	 *  pays on approval. Absent from an API older than this page. */
+	min_orders?: number;
 	min_withdrawal: Amount;
 	areas: AreaState[];
+	/** Riders bringing riders, in the rider app. Absent from an older API. */
+	rider?: { reward: Amount | null; deliveries: number };
 };
 
 export type Overview = {
@@ -74,6 +79,8 @@ export type Referral = {
 	registered_at: string;
 	status: ReferralStatus;
 	reward: Amount | null;
+	/** Orders the store completes first, fixed when it was approved. */
+	min_orders?: number | null;
 	approved_at: string | null;
 	void_reason: VoidReason | null;
 	/** Set on pending ones: false means the store's area isn't active now. */

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
 import { auth, publicApi } from "../../../../lib/affiliate/api";
-import { describe, errorCode, money } from "../../../../lib/affiliate/format";
+import { describe, errorCode, money, vendorCondition } from "../../../../lib/affiliate/format";
 import { HOME, session } from "../../../../lib/affiliate/session";
 import AuthLayout from "../../../../components/portal/AuthLayout.vue";
 import HomeLink from "../../../../components/portal/HomeLink.vue";
@@ -100,7 +100,7 @@ const done = () => location.assign(HOME);
 </script>
 
 <template>
-	<AuthLayout area="Affiliate program" home-href="/affiliate" headline="Earn for every vendor you bring." tagline="Restaurants and food vendors join Mealgro with your code. We pay you when we approve them." wide>
+	<AuthLayout area="Affiliate program" home-href="/affiliate" headline="Earn for every vendor you bring." tagline="Restaurants and food vendors join Mealgro with your code. You earn for every one that qualifies." wide>
 		<template #top><HomeLink /></template>
 		<div class="p-stack">
 			<PauseBanner v-if="program && !program.active" look="portal" variant="public" :message="program.message" />
@@ -108,7 +108,7 @@ const done = () => location.assign(HOME);
 			<div>
 				<h1>{{ step === "form" ? "Become a Mealgro affiliate" : "Check your email" }}</h1>
 				<p v-if="step === 'form'" class="p-muted">
-					Bring restaurants and food vendors to Mealgro<template v-if="program?.reward"> and earn {{ money(program.reward) }} for every vendor we approve</template>.
+					Bring restaurants and food vendors to Mealgro<template v-if="program?.reward"> and earn {{ money(program.reward) }} for every vendor {{ vendorCondition(program).every }}</template>.
 				</p>
 			</div>
 

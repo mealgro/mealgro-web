@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A waitlist sign-up, sent to Web3Forms (the same service, keys and field
-// names the vendor and rider forms always used, so submissions keep arriving
+// names the rider form always used, so submissions keep arriving
 // where they did). With JavaScript it posts in place and says it's done;
 // without, the form posts the normal way.
 import { ref } from "vue";

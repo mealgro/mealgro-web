@@ -1,7 +1,7 @@
 import { Marked } from "marked";
 import { sentence } from "../portal/format";
 import { AffiliateApiError } from "./http";
-import type { Amount, ReferralStatus, VoidReason, WithdrawalStatus } from "./types";
+import type { Amount, Program, ReferralStatus, VoidReason, WithdrawalStatus } from "./types";
 
 /** An API amount (AmountDto, in naira — major units) for display, always to
  *  the kobo: ₦12,500.00, ₦12,500.50. Money sent TO the API is in kobo. */
@@ -12,6 +12,37 @@ export function money(a: Amount | null | undefined): string {
 		maximumFractionDigits: 2,
 	})}`;
 }
+
+/** The same for reading rather than accounting: ₦5,000, and ₦5,000.50. */
+export const brief = (a: Amount) => money(a).replace(/\.00$/, "");
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * What a vendor has to do for the reward, as the program is set now. The
+ * number is changed in the console, so no page writes it out by itself. Not
+ * known yet (loading, or a failed read), nothing about it is promised.
+ */
+export function vendorCondition(p: Program | null | undefined) {
+	const n = p?.min_orders;
+	if (n === undefined)
+		return { every: "that qualifies", per: "Per vendor", when: "qualifies" };
+	if (n === 0) return { every: "we approve", per: "Per vendor we approve", when: "is approved" };
+	const needed = orders(n);
+	return {
+		/** "every one …", "every vendor …" */
+		every: `that's approved and completes ${needed}`,
+		per: `Per vendor who completes ${needed}`,
+		/** "When a store …" */
+		when: `is approved and completes ${needed}`,
+	};
+}
+
+/** "5 orders". */
+export const orders = (n: number) => count(n, "order", "orders");
+
+/** "3 deliveries", for the rider program. */
+export const deliveries = (n: number) => count(n, "delivery", "deliveries");
 
 export const dateTime = (iso: string | null | undefined) =>
 	iso

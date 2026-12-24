@@ -3,8 +3,12 @@
 // (mealgro/core/content/rider-terms-and-conditions.md); LegalDoc renders it,
 // numbers its sections and builds the contents (see brand.md). The Rider app
 // links here.
+import { computed, onMounted, ref } from "vue";
 import SitePage from "../../components/site/SitePage.vue";
 import LegalDoc from "../../components/site/LegalDoc.vue";
+import { publicApi } from "../../lib/affiliate/api";
+import { brief, deliveries } from "../../lib/affiliate/format";
+import type { Program } from "../../lib/affiliate/types";
 
 const pageTitle = "Rider Terms and Conditions";
 const entityName = "MealGro Logistics Ltd";
@@ -160,6 +164,28 @@ We aim to acknowledge all written enquiries within 5 business days.
 ---
 
 *These Rider Terms and Conditions were last updated on 21 December 2026 and should be read together with the MealGro Platform Terms and Conditions, available on the MealGro website and mobile application.*`;
+
+// Section 7.6 leaves the referral reward to the programme's current terms: say
+// what they are, as set in the console now. Without an answer the document
+// stands as written.
+const REFERRALS = "(Section 21 of the Platform Terms).\n\n## 08.";
+const invite = ref<Program["rider"] | null>(null);
+onMounted(async () => {
+	try {
+		invite.value = (await publicApi.program()).rider ?? null;
+	} catch {
+		// As written.
+	}
+});
+const markdown = computed(() => {
+	const now = invite.value;
+	if (!now?.reward) return content;
+	return content.replace(
+		REFERRALS,
+		() =>
+			`(Section 21 of the Platform Terms). At present, the inviting Rider earns ${brief(now.reward)} once the Rider they brought completes ${deliveries(now.deliveries)}.\n\n## 08.`,
+	);
+});
 </script>
 
 <template>
@@ -171,7 +197,7 @@ We aim to acknowledge all written enquiries within 5 business days.
 				{ label: 'Entity', value: entityName },
 				{ label: 'Last updated', value: lastUpdated },
 			]"
-			:markdown="content"
+			:markdown="markdown"
 		/>
 	</SitePage>
 </template>

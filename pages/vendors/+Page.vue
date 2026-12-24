@@ -2,23 +2,19 @@
 import SitePage from "../../components/site/SitePage.vue";
 import PageHero from "../../components/site/PageHero.vue";
 import AppPhone from "../../components/site/phone/AppPhone.vue";
-import WaitlistForm, { type Field } from "../../components/site/WaitlistForm.vue";
+import { CUSTOMER_APP } from "../../lib/site/links";
+import { useStores } from "../../lib/site/stores";
 
-const fields: Field[] = [
-	{ name: "full_name", label: "Full name", autocomplete: "name" },
-	{ name: "business_name", label: "Business name", placeholder: "Your business name", autocomplete: "organization" },
-	{ name: "phone", label: "Phone number (WhatsApp)", type: "tel", placeholder: "+234 90X XXX XXXX", autocomplete: "tel" },
-	{ name: "email", label: "Email", type: "email", placeholder: "you@business.com", autocomplete: "email" },
-	{ name: "address", label: "Business address", autocomplete: "street-address", full: true },
-	{ name: "state", label: "State", autocomplete: "address-level1" },
-	{ name: "city", label: "City", autocomplete: "address-level2" },
-];
+// On a phone the main button goes straight to its store; elsewhere, to the
+// store buttons under "Open your store".
+const { stores, direct } = useStores(CUSTOMER_APP);
+const STORE_LABELS = { ios: "Download on the App Store", android: "Get it on Google Play" };
 
 const steps = [
-	{ title: "Join the waitlist", text: "Leave your details below and we'll reach out when we open in your city." },
-	{ title: "Register your store", text: "In the Mealgro app, switch to vendor mode and add your store, menu and opening hours." },
-	{ title: "We approve it", text: "We check your details and approve your store. Got an affiliate code? Enter it here." },
-	{ title: "Post and sell", text: "Post your first video. When an order comes in, cook it; a rider collects it." },
+	{ title: "Download the app", text: "Get Mealgro from the App Store or Google Play and create your account." },
+	{ title: "Register your store", text: "On your profile, tap Register as a vendor and add your store. Got an affiliate code? Enter it here." },
+	{ title: "We approve it", text: "We check your details. Once you're approved, verify your identity with your NIN and your store opens." },
+	{ title: "Post and sell", text: "Add your menu and post your first video. When an order comes in, cook it; a rider collects it." },
 ];
 
 const faqs = [
@@ -54,7 +50,12 @@ const faqs = [
 				Mealgro rider brings the order to them.
 			</p>
 			<div class="s-actions">
-				<a class="s-btn s-btn--primary" href="#join">Join the vendor waitlist</a>
+				<a
+					class="s-btn s-btn--primary"
+					:href="direct ?? '#join'"
+					:target="direct ? '_blank' : undefined"
+					:rel="direct ? 'noopener' : undefined"
+				>Download the app</a>
 				<a class="s-btn s-btn--outline" href="/account">Sign in to the vendor portal</a>
 			</div>
 			<template #visual>
@@ -138,19 +139,23 @@ const faqs = [
 			<div class="s-wrap s-join">
 				<div class="s-card s-join-form">
 					<div>
-						<h2 id="join-h" class="s-h2">Join the vendor waitlist</h2>
+						<h2 id="join-h" class="s-h2">Open your store in the app</h2>
 						<p class="s-lead s-muted" style="margin-top: 14px">
-							Tell us about your business and we'll get in touch to set you up.
+							Download Mealgro, tap <strong>Register as a vendor</strong> on your profile and add
+							your store. It's the same app your customers order from.
 						</p>
 					</div>
-					<WaitlistForm
-						access-key="5c2ca3f4-fc87-4656-ac60-ba51659f04d3"
-						subject="New vendor waitlist sign-up"
-						:fields="fields"
-						submit-label="Join the waitlist"
-						done-title="You're on the list."
-						done-text="We'll contact you on WhatsApp or email when we're ready to set up your store."
-					/>
+					<div class="s-actions">
+						<a
+							v-for="(s, i) in stores"
+							:key="s.key"
+							class="s-btn"
+							:class="i === 0 ? 's-btn--primary' : 's-btn--outline'"
+							:href="s.href"
+							target="_blank"
+							rel="noopener"
+						>{{ STORE_LABELS[s.key] }}</a>
+					</div>
 				</div>
 				<aside class="s-hero-panel s-join-side" aria-label="Already with us">
 					<h3 class="s-h3">Already selling on Mealgro?</h3>
@@ -158,7 +163,7 @@ const faqs = [
 					<a class="s-btn portal-btn" href="/account">Sign in to the vendor portal</a>
 					<hr />
 					<h3 class="s-h3">Know other vendors?</h3>
-					<p>Earn a cash reward for every one we approve with your affiliate code.</p>
+					<p>Earn a cash reward for vendors who join with your affiliate code.</p>
 					<a class="s-link" href="/affiliate">See the affiliate program</a>
 				</aside>
 			</div>

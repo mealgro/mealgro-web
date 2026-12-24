@@ -24,6 +24,14 @@ const COLUMNS = [
 		],
 	},
 	{
+		title: "Advertise",
+		links: [
+			// The page itself says so when the console has sign-ups closed.
+			{ href: "/ads", label: "Advertise on Mealgro" },
+			{ href: "/ads?signin", label: "Ads sign in" },
+		],
+	},
+	{
 		title: "Follow",
 		links: [
 			{ href: "https://www.instagram.com/trymealgro", label: "Instagram" },

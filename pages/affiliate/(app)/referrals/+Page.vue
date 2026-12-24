@@ -2,17 +2,19 @@
 import { onMounted, ref } from "vue";
 import AffiliateShell from "../../../../components/affiliate/AffiliateShell.vue";
 import TableState from "../../../../components/portal/TableState.vue";
-import { me } from "../../../../lib/affiliate/api";
+import { me, publicApi } from "../../../../lib/affiliate/api";
 import {
 	day,
 	describe,
 	money,
+	orders,
 	referralLabel,
 	referralTone,
+	vendorCondition,
 	voidReason,
 } from "../../../../lib/affiliate/format";
 import { session } from "../../../../lib/affiliate/session";
-import type { Referral, ReferralStatus } from "../../../../lib/affiliate/types";
+import type { Program, Referral, ReferralStatus } from "../../../../lib/affiliate/types";
 
 type Filter = ReferralStatus | "all";
 const filters: { value: Filter; label: string }[] = [
@@ -26,6 +28,7 @@ const filters: { value: Filter; label: string }[] = [
 const filter = ref<Filter>("all");
 const rows = ref<Referral[] | null>(null);
 const error = ref("");
+const program = ref<Program | null>(null);
 let seq = 0;
 
 async function load() {
@@ -50,7 +53,9 @@ function pick(f: Filter) {
 }
 
 onMounted(async () => {
-	if (await session.restore()) void load();
+	if (!(await session.restore())) return;
+	void load();
+	void publicApi.program().then((p) => (program.value = p), () => {});
 });
 </script>
 
@@ -96,7 +101,7 @@ onMounted(async () => {
 											class="p-badge"
 											:class="referralTone[r.status] && `p-badge--${referralTone[r.status]}`"
 										>
-											{{ referralLabel[r.status] }}
+											{{ r.status === "awaiting-orders" && r.min_orders ? `Waiting on ${orders(r.min_orders)}` : referralLabel[r.status] }}
 										</span>
 										<span v-else class="p-badge p-badge--bad">
 											Voided{{ r.void_reason ? `: ${voidReason(r.void_reason)}` : "" }}
@@ -129,8 +134,10 @@ onMounted(async () => {
 		</section>
 
 		<p class="p-muted note">
-			A referral is paid when we approve the store, if the store's area is active then. "Waiting
-			on budget" means it's approved and will be paid as soon as the reward budget is topped up.
+			A referral is paid when the store {{ vendorCondition(program).when }}, if its area was active
+			when we approved it. The orders
+			asked of a store are fixed when it is approved. "Waiting on budget" means the reward is earned and will be paid as soon
+			as the reward budget is topped up.
 		</p>
 	</AffiliateShell>
 </template>

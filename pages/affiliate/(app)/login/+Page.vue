@@ -47,7 +47,7 @@ const done = () => location.assign(HOME);
 </script>
 
 <template>
-	<AuthLayout area="Affiliate program" home-href="/affiliate" headline="Bring vendors. Get paid." tagline="Share your code with restaurants and food vendors. You earn a reward for every one we approve.">
+	<AuthLayout area="Affiliate program" home-href="/affiliate" headline="Bring vendors. Get paid." tagline="Share your code with restaurants and food vendors. You earn a reward for every one that qualifies.">
 		<template #top><HomeLink /></template>
 		<div class="p-stack">
 			<div>

@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Added
+- **The footer links to Mealgro Ads.** An "Advertise" column on every public
+  page: "Advertise on Mealgro" (`/ads`, sign up) and "Ads sign in"
+  (`/ads?signin`). The ads pages were unlisted until sign-ups opened. They stay
+  out of search results (`noindex`).
 - **Vendor portal: passkeys in the phone field's autofill** (`/account/login`).
   Where the browser supports WebAuthn conditional mediation, the passkeys it
   holds for mealgro.com are listed under the phone field
@@ -12,6 +16,17 @@
   three minutes run out, and stops it when the button or the form is used.
 
 ### Changed
+- **Affiliate and rider rewards say what has to happen first, as set in the
+  console.** The affiliate page, sign-up, dashboard and referrals said a reward
+  is paid on approval; they now read the number of orders from
+  `GET /affiliate/program` and say "qualifies" when it can't be read. `/riders`
+  has "Bring another rider", and Rider Terms 7.6 states the current reward and
+  deliveries. Needs the API that answers `min_orders` and `rider`; deploy it
+  first. Amounts on public pages drop ".00" (₦5,000 broke over two lines).
+- **Vendors download the app instead of joining a waitlist** (`/vendors`). The
+  form is gone: the main button and "Open your store in the app" go to the App
+  Store and Google Play, and the steps start with the download. Riders still
+  have their waitlist.
 - Upload limits: documents up to 50 MB each (was 20 MB) and 95 MB per send
   (Cloudflare's 100 MB request cap, was 45 MB); ads images up to 50 MB and
   videos up to 1 GB, with the ads upload timeout raised to an hour.
@@ -21,6 +36,8 @@
   typescript-eslint supports nothing newer than 6.0 yet, and crashes on 7.
 
 ### Fixed
+- The App Store link opened Apple's "not found" page on a computer: it named no
+  country, and the app isn't in the US store. It now names Nigeria's.
 - The Firebase deploys install the versions in `bun.lock` (`bun install
   --frozen-lockfile`). They ran `npm install`, which ignores that file, and
   failed once vike-vue 0.9.18 asked for a newer vike than the site used.

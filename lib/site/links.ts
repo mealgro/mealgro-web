@@ -6,9 +6,9 @@ export type StoreLinks = { ios: string | null; android: string | null };
 /** The customer app (it also holds vendor mode). Package id from mealgro-app. */
 export const CUSTOMER_APP: StoreLinks = {
 	// The same listing the API's share pages send iPhones to
-	// (mealgro core/src/modules/app/share). It opens once the App Store
-	// release is public.
-	ios: "https://apps.apple.com/app/mealgro/id6755588662",
+	// (mealgro core/src/modules/app/share). The country has to be in it: without
+	// one Apple shows its US page, and the app isn't sold there (a 404).
+	ios: "https://apps.apple.com/ng/app/mealgro/id6755588662",
 	android: "https://play.google.com/store/apps/details?id=app.mealgro.mobile",
 };
 

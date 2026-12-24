@@ -3,7 +3,7 @@
 // as written; this renders it, numbers the sections and builds the contents
 // (components/shared/legalDocumentParser.ts), highlights the section in view,
 // and offers back-to-top. Rendering happens in the browser, as before.
-import { nextTick, onMounted, onUnmounted, ref } from "vue";
+import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { marked } from "marked";
 import DocHero from "./DocHero.vue";
 import { padSectionNumber, parseLegalDocument, type TocItem } from "../shared/legalDocumentParser";
@@ -31,14 +31,14 @@ const onScroll = () => {
 	showTop.value = window.scrollY > 640;
 };
 
-onMounted(async () => {
-	window.addEventListener("scroll", onScroll, { passive: true });
+async function render() {
 	marked.setOptions({ breaks: true, gfm: true });
 	const parsed = parseLegalDocument(await marked.parse(props.markdown));
 	toc.value = parsed.toc;
 	html.value = parsed.html;
 	await nextTick();
 	const headings = document.querySelectorAll(".legal-body h2[id]");
+	spy?.disconnect();
 	spy = new IntersectionObserver(
 		(entries) => {
 			for (const e of entries) if (e.isIntersecting) activeId.value = e.target.id;
@@ -46,9 +46,16 @@ onMounted(async () => {
 		{ rootMargin: "-15% 0px -75% 0px", threshold: 0 },
 	);
 	headings.forEach((h) => spy?.observe(h));
+}
+
+onMounted(async () => {
+	window.addEventListener("scroll", onScroll, { passive: true });
+	await render();
 	// A link straight to a section (#section-5) lands once the text exists.
 	if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 });
+// A clause that states a live figure arrives after the first render.
+watch(() => props.markdown, render);
 onUnmounted(() => {
 	window.removeEventListener("scroll", onScroll);
 	spy?.disconnect();

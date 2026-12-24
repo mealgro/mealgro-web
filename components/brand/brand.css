@@ -87,14 +87,15 @@ html.brand-menu-open{overflow:hidden}
 .brand .bcta .stores{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .brand .bcta .burst{position:absolute;width:150px;height:150px;background:var(--yellow);color:var(--ink);font-size:21px;top:56px;right:7%}
 .brand footer.bfoot{padding:90px 0 40px;overflow:hidden}
-.brand .bfoot .foot{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:30px}
+.brand .bfoot .foot{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr 1fr;gap:30px}
 .brand .bfoot .foot h4{font-family:var(--font-d);font-size:15px;color:var(--muted);font-weight:600;margin-bottom:14px}
 .brand .bfoot .foot a{display:block;font-family:var(--font-d);font-weight:600;font-size:18px;margin-bottom:8px;transition:color .3s}
 .brand .bfoot .foot a:hover{color:var(--red)}
 .brand .bfoot .wordmark{font-size:clamp(70px,17vw,250px);color:var(--red);margin-top:80px;white-space:nowrap;text-align:center;letter-spacing:-.05em}
 .brand .bfoot .legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:34px;color:var(--muted);font-size:14px}
 .brand .bfoot .legal a{display:inline}
-@media (max-width:760px){.brand .sec{padding:96px 0}.brand .bfoot .foot{grid-template-columns:1fr 1fr}.brand .bfoot .foot>div:first-child{grid-column:1/-1}.brand .bcta{padding:130px 0 120px;margin:0 8px;border-radius:36px}.brand .bcta .burst{width:96px;height:96px;font-size:14px;top:18px;right:14px}.brand .bcta .btn{font-size:16px}}
+@media (max-width:1000px){.brand .bfoot .foot{grid-template-columns:repeat(4,auto);justify-content:space-between}.brand .bfoot .foot>div:first-child{grid-column:1/-1}}
+@media (max-width:760px){.brand .sec{padding:96px 0}.brand .bfoot .foot{grid-template-columns:1fr 1fr;justify-content:normal}.brand .bfoot .foot>div:first-child{grid-column:1/-1}.brand .bcta{padding:130px 0 120px;margin:0 8px;border-radius:36px}.brand .bcta .burst{width:96px;height:96px;font-size:14px;top:18px;right:14px}.brand .bcta .btn{font-size:16px}}
 
 /* The current page in the nav */
 .brand .bnav .nav ul a[aria-current="page"]{background:var(--peach);color:var(--red)}

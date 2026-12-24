@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // /ads: a short pitch, then sign in or sign up with an emailed code.
-// Unlisted: nothing on the site links here (pages/ads/+config.ts).
+// The footer of every public page links here (components/brand/BrandFooter.vue).
 import { computed, onMounted, reactive, ref } from "vue";
 import { auth, publicApi } from "../../lib/ads/api";
 import { describe, errorCode } from "../../lib/ads/format";

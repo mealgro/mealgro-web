@@ -1,8 +1,23 @@
 <script setup lang="ts">
+import { onMounted, ref } from "vue";
 import SitePage from "../../components/site/SitePage.vue";
 import PageHero from "../../components/site/PageHero.vue";
 import FeedClip from "../../components/site/FeedClip.vue";
 import WaitlistForm, { type Field } from "../../components/site/WaitlistForm.vue";
+import { publicApi } from "../../lib/affiliate/api";
+import { brief, deliveries } from "../../lib/affiliate/format";
+import type { Program } from "../../lib/affiliate/types";
+
+// Riders bringing riders: the reward and the deliveries are set in the console,
+// so they are read, never written here. No reward set, or no answer: no section.
+const invite = ref<Program["rider"] | null>(null);
+onMounted(async () => {
+	try {
+		invite.value = (await publicApi.program()).rider ?? null;
+	} catch {
+		// The rest of the page doesn't need it.
+	}
+});
 
 const fields: Field[] = [
 	{ name: "full_name", label: "Full name", autocomplete: "name" },
@@ -136,6 +151,18 @@ const faqs = [
 			</div>
 		</section>
 
+		<section v-if="invite?.reward" class="s-section tight" aria-labelledby="invite-h">
+			<div class="s-wrap">
+				<div class="s-card invite tone-1">
+					<h2 id="invite-h" class="s-h2">Bring another rider</h2>
+					<p class="s-lead">
+						Share your invite code from the rider app. When a rider you bring completes
+						{{ deliveries(invite.deliveries) }}, you earn {{ brief(invite.reward) }}, straight into your wallet.
+					</p>
+				</div>
+			</div>
+		</section>
+
 		<section id="join" class="s-section tight" aria-labelledby="join-h">
 			<div class="s-wrap s-join">
 				<div class="s-card s-join-form">
@@ -183,6 +210,11 @@ const faqs = [
 }
 .tight {
 	padding-top: 0;
+}
+.invite {
+	padding: clamp(28px, 4vw, 48px);
+	display: grid;
+	gap: 16px;
 }
 .v-icon {
 	margin-bottom: auto;

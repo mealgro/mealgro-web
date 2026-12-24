@@ -448,7 +448,7 @@ onBeforeUnmount(() => {
             <div class="bgimg"><video src="/media/landing/pexels/video-files/4994159/4994159-sd_540_960_25fps.mp4" poster="/media/landing/pexels/videos/4994159/pexels-photo-4994159.jpeg" muted loop playsinline autoplay preload="metadata" style="width:100%;height:100%;object-fit:cover"></video></div>
             <div class="tagb burst spin" data-burst="14" style="background:var(--yellow)">EARN<br>₦₦₦</div>
             <h3 class="chunk">Bring kitchens, get paid</h3>
-            <p>Know restaurants and food sellers? Earn a cash reward for every vendor we approve with your code.</p>
+            <p>Know restaurants and food sellers? Earn a cash reward for vendors who join with your code.</p>
             <span class="btn yellow">Become an affiliate →</span>
           </a>
         </div>

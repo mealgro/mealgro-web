@@ -19,7 +19,7 @@ pattern from one into the other.
 | Surface | Pages | Look | Styling lives in |
 | --- | --- | --- | --- |
 | **Marketing** | `/`, `/vendors`, `/riders`, `/about`, `/contact`, `/terms`, `/privacy`, `/account-deletion`, `/affiliate` (public landing), `/status`, `_error` | Brand red `#D62300`, MADE Tommy Soft, big display type, photography | Scoped `<style>` per component, some Tailwind utilities |
-| **Portals** | `/account/*` (vendor portal), `/affiliate/(app)/*` (affiliate area: dashboard, wallet, bank, referrals, profile, sign-in, sign-up), `/ads/*` (Mealgro Ads advertiser portal: unlisted, `noindex`, never linked from the site; `components/ads`, `lib/ads`) | The admin console's **v2 visual system** with **Mealgro red** as the brand colour (`#D62300`, `#EC4A26` on dark; owner, 15 Nov 2026): ink and paper, cobalt / rose / sun / mint category colours with a shape each, Bricolage Grotesque + Instrument Sans, light and dark | `components/portal/tokens.css` + `components/portal/portal.css`, scoped to `.portal` |
+| **Portals** | `/account/*` (vendor portal), `/affiliate/(app)/*` (affiliate area: dashboard, wallet, bank, referrals, profile, sign-in, sign-up), `/ads/*` (Mealgro Ads advertiser portal: `noindex`, linked from the public footer; `components/ads`, `lib/ads`) | The admin console's **v2 visual system** with **Mealgro red** as the brand colour (`#D62300`, `#EC4A26` on dark; owner, 15 Nov 2026): ink and paper, cobalt / rose / sun / mint category colours with a shape each, Bricolage Grotesque + Instrument Sans, light and dark | `components/portal/tokens.css` + `components/portal/portal.css`, scoped to `.portal` |
 
 The portals follow `mealgro-admin/brand.md` (the source of truth for v2). This
 file records how this repo applies it. The marketing sections below describe
@@ -376,7 +376,7 @@ pages, whatever the device or a stored `mg.theme` says. The portals keep both.
 | Hero for the text pages (label, title, lead, key/value facts, optional slot) | `components/site/DocHero.vue` |
 | A numbered legal document: renders the page's markdown as written, numbers sections, contents (sticky on desktop, folding on phones), section highlight, `#section-N` links, back to top | `components/site/LegalDoc.vue` + `components/shared/legalDocumentParser.ts` |
 | Long-form text from markdown (about, legal): headings, lists, clause numbers, contact card, pull quotes, values grid | `.s-prose` in `components/site/site.css` |
-| Waitlist forms (Web3Forms, same keys and field names as before) | `components/site/WaitlistForm.vue` |
+| The rider waitlist form (Web3Forms, same keys and field names as before) | `components/site/WaitlistForm.vue` |
 
 Media: `public/media/dish/*.mp4` are nine of Mealgro's own seed food clips
 (`mealgro/data`), each named in `lib/site/phone.ts` for what it shows; 6 s,

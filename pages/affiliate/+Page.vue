@@ -5,7 +5,7 @@ import PageHero from "../../components/site/PageHero.vue";
 import AreasList from "../../components/affiliate/AreasList.vue";
 import PauseBanner from "../../components/affiliate/PauseBanner.vue";
 import { publicApi } from "../../lib/affiliate/api";
-import { money } from "../../lib/affiliate/format";
+import { brief, vendorCondition } from "../../lib/affiliate/format";
 import { HOME, session } from "../../lib/affiliate/session";
 import type { Program } from "../../lib/affiliate/types";
 
@@ -30,24 +30,26 @@ onMounted(async () => {
 /** While the program is paused nothing is promised: no reward is quoted. */
 const paused = computed(() => !!program.value && !program.value.active);
 const reward = computed(() =>
-	program.value?.reward && !paused.value ? money(program.value.reward) : null,
+	program.value?.reward && !paused.value ? brief(program.value.reward) : null,
 );
-const minimum = computed(() => (program.value ? money(program.value.min_withdrawal) : null));
+const minimum = computed(() => (program.value ? brief(program.value.min_withdrawal) : null));
 
-const steps = [
+const condition = computed(() => vendorCondition(program.value));
+
+const steps = computed(() => [
 	{
 		title: "Sign up free",
 		text: "Join with your name, email and phone. You get your own affiliate code straight away.",
 	},
 	{
 		title: "Bring vendors",
-		text: "Restaurants and food vendors enter your code when they register their store in the Mealgro Vendor app.",
+		text: "Restaurants and food vendors enter your code when they register their store in the Mealgro app.",
 	},
 	{
 		title: "Get paid",
-		text: "When we approve a store in an active city, the reward lands in your balance. Withdraw it to your bank.",
+		text: `When a store in an active city ${condition.value.when}, the reward lands in your balance. Withdraw it to your bank.`,
 	},
-];
+]);
 </script>
 
 <template>
@@ -64,7 +66,7 @@ const steps = [
 				</template>
 				<template v-else>
 					Know restaurants, kitchens and food sellers? Give them your affiliate code and earn
-					{{ reward ?? "a cash reward" }} for every one we approve. Free to join.
+					{{ reward ?? "a cash reward" }} for every one {{ condition.every }}. Free to join.
 				</template>
 			</p>
 			<div class="s-actions">
@@ -82,7 +84,7 @@ const steps = [
 					<span class="halo" aria-hidden="true" />
 					<p class="reward-k">
 						<span class="sh sh-ci" style="--c: var(--on-2)" aria-hidden="true" />
-						{{ paused ? "Rewards paused" : "Per vendor we approve" }}
+						{{ paused ? "Rewards paused" : condition.per }}
 					</p>
 					<p class="reward-v disp">{{ paused ? "Back soon" : (reward ?? "Cash") }}</p>
 					<dl class="reward-facts">
@@ -147,7 +149,7 @@ const steps = [
 							<span class="sh sh-ci" style="--c: var(--cat-2)" aria-hidden="true" />
 							<div>
 								<strong>{{ reward ?? "A cash reward" }}</strong>
-								<span>for every vendor we approve in an active city</span>
+								<span>for every vendor in an active city {{ condition.every }}</span>
 							</div>
 						</li>
 						<li>

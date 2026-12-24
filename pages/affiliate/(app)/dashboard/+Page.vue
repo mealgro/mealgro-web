@@ -4,19 +4,22 @@ import AffiliateShell from "../../../../components/affiliate/AffiliateShell.vue"
 import HeroPanel from "../../../../components/portal/HeroPanel.vue";
 import StatTile from "../../../../components/portal/StatTile.vue";
 import StateBlock from "../../../../components/portal/StateBlock.vue";
-import { me } from "../../../../lib/affiliate/api";
-import { dateTime, describe, money } from "../../../../lib/affiliate/format";
+import { me, publicApi } from "../../../../lib/affiliate/api";
+import { dateTime, describe, money, vendorCondition } from "../../../../lib/affiliate/format";
 import { session } from "../../../../lib/affiliate/session";
 import { toast } from "../../../../lib/affiliate/toast";
-import type { Notice } from "../../../../lib/affiliate/types";
+import type { Notice, Program } from "../../../../lib/affiliate/types";
 
 const user = session.user;
 const overview = session.overview;
 const notices = ref<Notice[] | null>(null);
 const error = ref("");
+/** For the condition the reward is paid on; without it the page still works. */
+const program = ref<Program | null>(null);
 
 onMounted(async () => {
 	if (!(await session.restore())) return; // the shell sends them to sign in
+	void publicApi.program().then((p) => (program.value = p), () => {});
 	const [o, n] = await Promise.allSettled([session.loadOverview(), me.notices()]);
 	if (o.status === "rejected") error.value = describe(o.reason);
 	notices.value = n.status === "fulfilled" ? n.value : [];
@@ -24,7 +27,7 @@ onMounted(async () => {
 
 const shareText = computed(() =>
 	user.value
-		? `Sell your food on Mealgro. When you register your store in the Mealgro Vendor app, enter my affiliate code ${user.value.code}. https://mealgro.com/vendors`
+		? `Sell your food on Mealgro. When you register your store in the Mealgro app, enter my affiliate code ${user.value.code}. https://mealgro.com/vendors`
 		: "",
 );
 const canShare = typeof navigator !== "undefined" && "share" in navigator;
@@ -71,7 +74,7 @@ const stats = computed(() => {
 				shape="cd"
 				color="var(--cat-3)"
 				title="Your affiliate code"
-				lead="Vendors enter it when they register their store in the Mealgro Vendor app. You earn a reward when we approve them."
+				:lead="`Vendors enter it when they register their store in the Mealgro app. You earn a reward for every one ${vendorCondition(program).every}.`"
 			>
 				<output class="big-code disp" aria-label="Your affiliate code">{{ user.code }}</output>
 				<div class="p-row p-wrap actions">
